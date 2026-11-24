@@ -14,6 +14,7 @@ object LampsErrorCode {
 
     /** 游戏中心地址或游戏页模板未下发，通常是初始化未完成。 */
     const val PAGE_URL_EMPTY = 1101
+    /** gameId 为空，或只是空格 / URL 编码 `%20`。 */
     const val GAME_ID_EMPTY = 1102
     const val PAGE_URL_INVALID = 1103
 }

@@ -168,7 +168,7 @@ LampsSdk.unregisterRewardMonitorCallback(rewardMonitorCallback)
 
 打开、退出单个游戏和整页游戏中心（`navigateToGameCenter`）时回调；内嵌的 `GameCenterView` 不回调。回调参数是 `Behavior`：`event` 为 `BehaviorEvent.OPEN` 或 `BehaviorEvent.CLOSE`，`pageType` 为 `BehaviorPageType.GAME` 或 `BehaviorPageType.GAME_CENTER`，`data` 是埋点 `params` 的 `JSONObject`，`trackCustomData` 是宿主传入的原始数据。`data` 和 `trackCustomData` 每个回调各拿一份副本，可以直接修改；`model` / `event` 等外层字段由接入方补充。回调发生在产生事件的线程，回调里不要做耗时操作。同一回调实例重复注册只会收到一次。
 
-- 打开：页面打开即成功；跳转前校验失败（地址未下发、`gameId` 为空、地址无效）为失败，带 `code`、`msg`。
+- 打开：页面打开即成功；跳转前校验失败（地址未下发、`gameId` 为空或只是空格/`%20`、地址无效）为失败，带 `code`、`msg`。
 - 退出：手动关闭页面时回调。时长单位秒，只在退后台、熄屏时停表。游戏中心时长只看自身打开到退出，不累加游戏时长；`game_list` 带本次访问内玩过的游戏，同一游戏合并为一条。
 - 自定义数据：`GameCenterConfig.setTrackCustomData` / `GameConfig.setTrackCustomData` 的每个字段会直接写进本次打开、失败和退出的 `data`。在游戏中心里打开单个游戏时，沿用进入该游戏中心时的 `setTrackCustomData`，内嵌游戏中心也同样，打开失败也带上。未设置或空 map 时不额外写字段。`updateConfig` 不会改已经回调过的数据。内嵌游戏中心自身的打开和退出不回调。
 - 广告：`ad_req` 为激励视频请求次数，`ad_show` 曝光次数，`ad_clk` 点击次数，`price` 为各次曝光的 eCPM 之和，单位分。
@@ -288,7 +288,7 @@ LampsSdk.navigateToGame(this, gameId, gameConfig)
 
 `gameId` 仍按上述规则替换模板，不会改变原有逻辑；其余 query 按原编码合并。模板形如 `index.html#/play?gameId=802&inClient=Y&v=9` 时，追加结果是 `#/play?gameId=802&inClient=Y&v=9&utm_source=1`，不会把新参数写到 `#` 前面。
 
-`gameId` 为空、模板未下发或替换后不是完整 `http(s)` URL 时不会跳转。`setEncodedQuery` 中的 `gameId` 会被忽略，避免和模板替换重复；其余同名参数以这份 query 的值为准，deeplink 内部重复参数以最后一个为准。参数为空时链接不变。普通锚点 `#fragment` 仍留在末尾，query 写在它前面。
+`gameId` 为空、只是空格或 URL 编码 `%20`、模板未下发或替换后不是完整 `http(s)` URL 时不会跳转，并回调打开失败（`1102` / `gameId is empty`）。`setEncodedQuery` 中的 `gameId` 会被忽略，避免和模板替换重复；其余同名参数以这份 query 的值为准，deeplink 内部重复参数以最后一个为准。参数为空时链接不变。普通锚点 `#fragment` 仍留在末尾，query 写在它前面。
 
 ## 初始化错误码
 

@@ -78,33 +78,24 @@ object SdkRuntime {
     }
 
     fun startAsync(callback: CoreInitCallback) {
-        callbacks.add(callback)
         when (val state = runtime.get()) {
-            InitState.Starting -> {
-                //不做任何事情，等待最终结果
+            InitState.Starting -> callbacks.add(callback)
+
+            InitState.Ready -> ThreadUtils.runOnMain { callback.success() }
+
+            InitState.Uninitialized -> ThreadUtils.runOnMain {
+                callback.fail(
+                    LampsErrorCode.NOT_INITIALIZED,
+                    "call init() before start(), current state=$state"
+                )
             }
 
-            InitState.Ready -> {
-                //直接算成功
-                notifySuccess()
-            }
-
-            InitState.Initialized -> {
-                //去子线程开始执行
-                ThreadUtils.runOnWork {
-                    doStart()
+            InitState.Initialized, is InitState.Failed -> {
+                callbacks.add(callback)
+                if (runtime.compareAndSet(state, InitState.Starting)) {
+                    ThreadUtils.runOnWork { doStart() }
                 }
             }
-
-            InitState.Uninitialized -> notifyFail(
-                LampsErrorCode.NOT_INITIALIZED,
-                "call init() before start(), current state=$state"
-            )
-
-            is InitState.Failed -> notifyFail(
-                state.code,
-                state.message ?: "call init() before start(), current state=$state"
-            )
         }
     }
 
@@ -192,7 +183,6 @@ object SdkRuntime {
     private fun doStart() {
         SdkInitMetrics.reset()
         SdkInitMetrics.start(METRIC_TOTAL, "Lamps SDK 总初始化")
-        runtime.set(InitState.Starting)
         val config = SdkConfig.current
         if (config == null) {
             notifyFail(LampsErrorCode.NOT_INITIALIZED, "call init() before start()")
@@ -224,27 +214,25 @@ object SdkRuntime {
     private fun notifySuccess() {
         SdkInitMetrics.end(METRIC_TOTAL, SdkInitMetrics.RESULT_SUCCESS)
         runtime.set(InitState.Ready)
-        ThreadUtils.runOnMain {
-            try {
-                callbacks.forEach {
-                    it.success()
-                }
-            } catch (t: Throwable) {
-                SdkLog.w("callback threw: ${t.message}", t)
-            }
-        }
+        deliver { it.success() }
     }
 
     private fun notifyFail(code: Int = 0, message: String? = null) {
         SdkInitMetrics.end(METRIC_TOTAL, SdkInitMetrics.RESULT_FAILED)
         runtime.set(InitState.Failed(code = code, message = message))
+        deliver { it.fail(code, message) }
+    }
+
+    private fun deliver(block: (CoreInitCallback) -> Unit) {
+        val pending = callbacks.toList()
+        callbacks.clear()
         ThreadUtils.runOnMain {
-            try {
-                callbacks.forEach {
-                    it.fail(code, message)
+            pending.forEach { callback ->
+                try {
+                    block(callback)
+                } catch (t: Throwable) {
+                    SdkLog.w("callback threw: ${t.message}", t)
                 }
-            } catch (t: Throwable) {
-                SdkLog.w("callback threw: ${t.message}", t)
             }
         }
     }
@@ -293,7 +281,7 @@ object SdkRuntime {
             )
             return
         }
-        if (id.isEmpty()) {
+        if (isBlankGameId(id)) {
             SdkLog.e("navigateToGame failed: gameId is empty")
             BehaviorTracker.gameOpenFailed(id, LampsErrorCode.GAME_ID_EMPTY, "gameId is empty", trackCustomData)
             return
@@ -388,6 +376,12 @@ object SdkRuntime {
             .associateBy(queryKey)
             .values
             .joinToString("&")
+    }
+
+    /** `%20` 解码后是空格，只含空白时和空 gameId 一样失败。 */
+    private fun isBlankGameId(gameId: String): Boolean {
+        if (gameId.isEmpty()) return true
+        return Uri.decode(gameId).trim().isEmpty()
     }
 
     private fun isHttpUrl(url: String): Boolean {
