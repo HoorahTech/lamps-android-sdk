@@ -94,6 +94,7 @@ object LampsSdkDebug {
                 line("initPangleSdk", config?.initPangleSdk ?: true)
                 line("initYlhSdk", config?.initYlhSdk ?: true)
                 line("initNoahSdk", config?.initNoahSdk ?: true)
+                line("initTakuSdk", config?.initTakuSdk ?: true)
                 line("oaid", runCatching { config?.resolveOaid().orEmpty() }.getOrDefault(""))
                 line("nightMode", runCatching { config?.resolveNightModeLabel().orEmpty() }.getOrDefault(""))
                 line("androidId", DeviceUtils.androidId(app))

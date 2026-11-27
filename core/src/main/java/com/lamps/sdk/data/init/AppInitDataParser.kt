@@ -61,7 +61,8 @@ internal object AppInitDataParser {
                 ChannelInfoResponse(
                     channelName = item.optString("channelName"),
                     channelId = item.optString("channelId"),
-                    channelAppId = item.optString("channelAppId")
+                    channelAppId = item.optString("channelAppId"),
+                    channelAppKey = item.optString("channelAppKey")
                 )
             )
         }

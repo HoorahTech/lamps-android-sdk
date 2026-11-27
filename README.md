@@ -21,6 +21,28 @@ Lamps Android SDK 为 Android 应用提供统一的初始化、游戏中心页�
 - Kotlin 1.9+ 或兼容的 Java/Kotlin Android 工程
 - 网络权限：`android.permission.INTERNET`
 
+接入 `taku` 渠道时，宿主仓库需要包含 Taku 官方 Maven；广告平台 adapter 由该仓库提供，按实际聚合的平台补充依赖。
+
+注意：`adapter-*` 只包含 AnyThink 的适配层，**不包含各广告平台自己的 SDK**。缺少平台 SDK 时会在加载阶段因类缺失失败，因此需要同时保留该平台 SDK（宿主已有对应渠道模块时可直接复用其依赖）：
+
+```kotlin
+repositories {
+    maven("https://jfrog.anythinktech.com/artifactory/china_sdk_test")
+}
+
+dependencies {
+    // 例：Taku 已接入穿山甲、优量汇、快手时（adapter + 平台 SDK 都要有）
+    implementation("com.anythink.sdk:adapter-csj:6.3.50")
+    implementation("io.github.hoorahtech:pangle-ads-sdk-pro:7.6.1.2")
+
+    implementation("com.anythink.sdk:adapter-gdt:6.3.50")
+    implementation("com.qq.e.union:union:4.690.1560")
+
+    implementation("com.anythink.sdk:adapter-kuaishou:6.3.50")
+    implementation("com.kwad.sdk:kwad-sdk:3.3.32") // 快手 SDK，版本以实际接入为准
+}
+```
+
 ## 安装
 
 引入 sdk 和需要的广告渠道模块。未使用的渠道不要引入。
@@ -31,6 +53,7 @@ dependencies {
     implementation("io.github.hoorahtech:pangle:<version>") // 可选
     implementation("io.github.hoorahtech:ylh:<version>")    // 可选
     implementation("io.github.hoorahtech:noah:<version>")   // 可选，已内置 Noah SDK
+    implementation("io.github.hoorahtech:taku:<version>")   // 可选，塔酷聚合。POM 会传递官方 Taku core/rewardedvideo
     implementation("io.github.hoorahtech:alipay:<version>") // 可选，支付宝。POM 会传递官方支付宝 SDK
     debugImplementation("io.github.hoorahtech:sdk-tools:<version>") // 仅调试
 }
@@ -96,6 +119,10 @@ LampsSdk.startAsync(object : InitCallback {
 ```
 
 `setOaidProvider` 由宿主提供 OAID 读取逻辑。未设置 provider 或返回空字符串不会阻断初始化。
+
+接入 `taku` 时，Taku 国内 SDK 初始化所需的 App ID 与 App Key 均由服务端在 `channelList` 的 `channelAppId`、`channelAppKey` 字段下发，宿主无需传入 App Key。
+
+未取到 App ID 或 App Key 时，SDK 只跳过 Taku 初始化（打 `warn` 日志），不会让整体 `startAsync` 失败；此时 Taku 广告位加载会返回 `1011`，其他渠道不受影响。
 
 `setNightModeProvider` 由宿主提供全局日夜间。每次 `navigateToGameCenter` / `getGameCenterView` 都会重新读取。`GameCenterConfig.setNightMode` 有值时优先用单次配置，未设再用这个全局值；都未设置时默认日间。
 
@@ -303,6 +330,7 @@ LampsSdk.navigateToGame(this, gameId, gameConfig)
 | 1008 | 优量汇 SDK 初始化失败 |
 | 1009 | 汇川 SDK 初始化失败 |
 | 1010 | 第三方 SDK 初始化分发失败 |
+| 1011 | 塔酷 SDK 初始化失败 |
 
 ## 混淆与发布
 

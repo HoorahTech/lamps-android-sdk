@@ -37,7 +37,8 @@ enum class RewardSlotType {
 class ChannelInfoResponse(
     val channelName: String,
     val channelId: String,
-    val channelAppId: String
+    val channelAppId: String,
+    val channelAppKey: String = ""
 )
 
 class RewardSlotResponse(

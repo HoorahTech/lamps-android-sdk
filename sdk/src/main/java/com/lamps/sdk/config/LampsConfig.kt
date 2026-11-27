@@ -20,7 +20,8 @@ class LampsConfig private constructor(
     val customData: Map<String, String>,
     val initPangleSdk: Boolean,
     val initYlhSdk: Boolean,
-    val initNoahSdk: Boolean
+    val initNoahSdk: Boolean,
+    val initTakuSdk: Boolean
 ) {
     internal fun toSdkConfig(): SdkConfig = SdkConfig(
         appId = appId,
@@ -34,7 +35,8 @@ class LampsConfig private constructor(
         customData = HashMap(customData),
         initPangleSdk = initPangleSdk,
         initYlhSdk = initYlhSdk,
-        initNoahSdk = initNoahSdk
+        initNoahSdk = initNoahSdk,
+        initTakuSdk = initTakuSdk
     )
 
     class Builder {
@@ -46,6 +48,7 @@ class LampsConfig private constructor(
         private var needInitPangleSdk: Boolean = true
         private var needInitYlhSdk: Boolean = true
         private var needInitNoahSdk: Boolean = true
+        private var needInitTakuSdk: Boolean = true
 
         fun appId(appId: String) = apply { this.appId = appId }
 
@@ -67,6 +70,8 @@ class LampsConfig private constructor(
 
         fun setLampsInitNoahSdk(enable: Boolean) = apply { needInitNoahSdk = enable }
 
+        fun setLampsInitTakuSdk(enable: Boolean) = apply { needInitTakuSdk = enable }
+
         fun build(): LampsConfig = LampsConfig(
             appId = appId.trim(),
             oaidProvider = oaidProvider,
@@ -75,7 +80,8 @@ class LampsConfig private constructor(
             customData = HashMap(customData),
             initPangleSdk = needInitPangleSdk,
             initYlhSdk = needInitYlhSdk,
-            initNoahSdk = needInitNoahSdk
+            initNoahSdk = needInitNoahSdk,
+            initTakuSdk = needInitTakuSdk
         )
     }
 }

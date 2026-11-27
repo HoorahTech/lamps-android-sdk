@@ -48,6 +48,8 @@ dependencyResolutionManagement {
         maven("https://maven.aliyun.com/repository/public")
         maven("https://nexus.hupu.io/repository/hupu-android-public/")
         maven("https://artifact.bytedance.com/repository/pangle")
+        // Taku / AnyThink 官方 Maven（国内聚合 SDK、广告样式与 Network adapter）。
+        maven("https://jfrog.anythinktech.com/artifactory/china_sdk_test")
     }
 }
 
@@ -59,6 +61,7 @@ include(":pangle")
 include(":ylh")
 include(":noah")
 include(":noah-vendor")
+include(":taku")
 include(":pangle-ads-sdk-pro")
 include(":pangle-ads-sdk-tools")
 include(":sdk-tools")

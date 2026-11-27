@@ -18,7 +18,8 @@ class SdkConfig(
     val customData: Map<String, String>,
     val initPangleSdk: Boolean,
     val initYlhSdk: Boolean,
-    val initNoahSdk: Boolean
+    val initNoahSdk: Boolean,
+    val initTakuSdk: Boolean
 ) {
     @Volatile
     internal var applicationContext: Context? = null

@@ -149,7 +149,7 @@ internal object MonitorReporter {
         val channel = SdkChannel.values().firstOrNull { it.matches(channelName) }
         return when (channel) {
             SdkChannel.CSJ, SdkChannel.GDT -> channel.displayName + slot.type.name
-            SdkChannel.NOAH -> channel.displayName + "SDK"
+            SdkChannel.NOAH, SdkChannel.TAKU -> channel.displayName + "SDK"
             null -> channelName
         }
     }

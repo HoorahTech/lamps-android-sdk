@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Taku 广告素材存在 http 请求，Android 9+ 需保留 Apache legacy。 -->
+        <uses-library
+            android:name="org.apache.http.legacy"
+            android:required="false" />
+
+        <provider
+            android:name=".TakuProvider"
+            android:authorities="${applicationId}.lamps.taku"
+            android:exported="false" />
+    </application>
+</manifest>
