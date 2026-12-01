@@ -31,6 +31,7 @@ repositories {
 }
 
 dependencies {
+    // taku 模块已传递 core / core-china / rewardedvideo。
     // 例：Taku 已接入穿山甲、优量汇、快手时（adapter + 平台 SDK 都要有）
     implementation("com.anythink.sdk:adapter-csj:6.3.50")
     implementation("io.github.hoorahtech:pangle-ads-sdk-pro:7.6.1.2")

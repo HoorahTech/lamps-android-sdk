@@ -147,6 +147,9 @@ class LampsSdkToolsActivity : Activity() {
             addView(createChannelToolButton("汇川预览工具") {
                 ChannelSdkTools.startNoah(this@LampsSdkToolsActivity)
             })
+            addView(createChannelToolButton("塔酷调试工具") {
+                ChannelSdkTools.startTaku(this@LampsSdkToolsActivity)
+            })
         }
     }
 

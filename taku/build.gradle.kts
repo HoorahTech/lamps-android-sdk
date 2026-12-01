@@ -46,5 +46,10 @@ dependencies {
     api("com.anythink.sdk:core:${rootProject.property("TAKU_SDK_VERSION")}") {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
     }
+    // 国内扩展：提供 com.anythink.pd.ExHandler。缺了它时塔酷内部 android_id/AID 会一直为空，
+    // 调试工具会在所有真机上提示 cannot obtain the android_id。
+    api("com.anythink.sdk:core-china:${rootProject.property("TAKU_SDK_VERSION")}") {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+    }
     api("com.anythink.sdk:rewardedvideo:${rootProject.property("TAKU_SDK_VERSION")}")
 }

@@ -47,11 +47,17 @@ dependencies {
     implementation(project(":pangle"))
     implementation(project(":ylh"))
     implementation(project(":noah"))
+    implementation(project(":taku"))
     implementation("io.github.hoorahtech:pangle-ads-sdk-tools:${rootProject.property("PANGLE_ADS_SDK_TOOLS_VERSION")}") {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
     }
     implementation("com.qq.e.union:tools:${rootProject.property("GDT_TOOLS_VERSION")}")
+    implementation("com.anythink.sdk:debugger-ui:${rootProject.property("TAKU_DEBUGGER_UI_VERSION")}") {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.7.10")
 }

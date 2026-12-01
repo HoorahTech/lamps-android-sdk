@@ -50,6 +50,8 @@ dependencyResolutionManagement {
         maven("https://artifact.bytedance.com/repository/pangle")
         // Taku / AnyThink 官方 Maven（国内聚合 SDK、广告样式与 Network adapter）。
         maven("https://jfrog.anythinktech.com/artifactory/china_sdk_test")
+        // Taku / AnyThink 官方调试工具。
+        maven("https://jfrog.anythinktech.com/artifactory/debugger")
     }
 }
 

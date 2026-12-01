@@ -165,6 +165,7 @@ object LampsSdkDebug {
                         line("    channelName", channel.channelName)
                         line("    channelId", channel.channelId)
                         line("    channelAppId", channel.channelAppId)
+                        line("    channelAppKey", channel.channelAppKey)
                     }
                 }
                 appendLine("monitorLinks:")
