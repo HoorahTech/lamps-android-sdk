@@ -43,13 +43,11 @@ mavenPublishing {
 
 dependencies {
     implementation(project(":core"))
-    api("com.anythink.sdk:core:${rootProject.property("TAKU_SDK_VERSION")}") {
+    // 官网国内版最新 core-taku：已内置国内扩展（ExHandler）与激励视频。
+    api("com.anythink.sdk:core-taku:${rootProject.property("TAKU_SDK_VERSION")}") {
         exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
     }
-    // 国内扩展：提供 com.anythink.pd.ExHandler。缺了它时塔酷内部 android_id/AID 会一直为空，
-    // 调试工具会在所有真机上提示 cannot obtain the android_id。
-    api("com.anythink.sdk:core-china:${rootProject.property("TAKU_SDK_VERSION")}") {
-        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
-    }
-    api("com.anythink.sdk:rewardedvideo:${rootProject.property("TAKU_SDK_VERSION")}")
+    // Taku ADX（酷盈）Necessary：adapter + SDK 本体；不引入 CSJ/GDT 等三方 adapter。
+    api("com.anythink.sdk:adapter-taku-sdm:${rootProject.property("TAKU_ADX_ADAPTER_VERSION")}")
+    api("com.smartdigimkttech.sdk:sdm-sdk-cn:${rootProject.property("TAKU_ADX_SDK_VERSION")}")
 }

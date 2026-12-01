@@ -21,26 +21,11 @@ Lamps Android SDK 为 Android 应用提供统一的初始化、游戏中心页�
 - Kotlin 1.9+ 或兼容的 Java/Kotlin Android 工程
 - 网络权限：`android.permission.INTERNET`
 
-接入 `taku` 渠道时，宿主仓库需要包含 Taku 官方 Maven；广告平台 adapter 由该仓库提供，按实际聚合的平台补充依赖。
-
-注意：`adapter-*` 只包含 AnyThink 的适配层，**不包含各广告平台自己的 SDK**。缺少平台 SDK 时会在加载阶段因类缺失失败，因此需要同时保留该平台 SDK（宿主已有对应渠道模块时可直接复用其依赖）：
+接入 `taku` 渠道时，宿主仓库需要包含 Taku 国内官网 Maven。`taku` 模块会传递官方 `core-taku`（已内置国内扩展与激励视频）以及 ADX Necessary 的 `adapter-taku-sdm` + `sdm-sdk-cn`，**不引入 CSJ/GDT 等三方广告平台 adapter**：
 
 ```kotlin
 repositories {
-    maven("https://jfrog.anythinktech.com/artifactory/china_sdk_test")
-}
-
-dependencies {
-    // taku 模块已传递 core / core-china / rewardedvideo。
-    // 例：Taku 已接入穿山甲、优量汇、快手时（adapter + 平台 SDK 都要有）
-    implementation("com.anythink.sdk:adapter-csj:6.3.50")
-    implementation("io.github.hoorahtech:pangle-ads-sdk-pro:7.6.1.2")
-
-    implementation("com.anythink.sdk:adapter-gdt:6.3.50")
-    implementation("com.qq.e.union:union:4.690.1560")
-
-    implementation("com.anythink.sdk:adapter-kuaishou:6.3.50")
-    implementation("com.kwad.sdk:kwad-sdk:3.3.32") // 快手 SDK，版本以实际接入为准
+    maven("https://jfrog.takuad.com/artifactory/china_sdk")
 }
 ```
 
@@ -54,7 +39,7 @@ dependencies {
     implementation("io.github.hoorahtech:pangle:<version>") // 可选
     implementation("io.github.hoorahtech:ylh:<version>")    // 可选
     implementation("io.github.hoorahtech:noah:<version>")   // 可选，已内置 Noah SDK
-    implementation("io.github.hoorahtech:taku:<version>")   // 可选，塔酷聚合。POM 会传递官方 Taku core/rewardedvideo
+    implementation("io.github.hoorahtech:taku:<version>")   // 可选，塔酷聚合。POM 会传递官方 core-taku + ADX Necessary
     implementation("io.github.hoorahtech:alipay:<version>") // 可选，支付宝。POM 会传递官方支付宝 SDK
     debugImplementation("io.github.hoorahtech:sdk-tools:<version>") // 仅调试
 }

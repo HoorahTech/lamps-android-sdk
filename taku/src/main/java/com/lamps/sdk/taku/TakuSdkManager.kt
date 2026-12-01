@@ -3,7 +3,7 @@ package com.lamps.sdk.taku
 import android.app.Activity
 import android.app.Application
 import com.anythink.core.api.ATSDK
-import com.anythink.core.api.ATPrivacyConfig
+import com.anythink.core.api.ATUserDeviceInfo
 import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.core.LampsErrorCode
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
@@ -117,12 +117,11 @@ object TakuSdkManager {
     private fun pushOaid() {
         val oaid = SdkConfig.current?.resolveOaid().orEmpty()
         if (oaid.isBlank()) return
-        ATSDK.setATPrivacyConfig(object : ATPrivacyConfig {
-            override fun getDevGaid(): String = ""
-
-            override fun getDevImei(): String = ""
-
-            override fun getDevOaid(): String = oaid
-        })
+        // 6.4.40+ 用 ATUserDeviceInfo；旧版 ATPrivacyConfig 在 core-taku 6.6.x 已移除。
+        ATSDK.setATUserDeviceInfo(
+            ATUserDeviceInfo().apply {
+                setDevOaid(oaid)
+            }
+        )
     }
 }

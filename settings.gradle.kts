@@ -48,9 +48,9 @@ dependencyResolutionManagement {
         maven("https://maven.aliyun.com/repository/public")
         maven("https://nexus.hupu.io/repository/hupu-android-public/")
         maven("https://artifact.bytedance.com/repository/pangle")
-        // Taku / AnyThink 官方 Maven（国内聚合 SDK、广告样式与 Network adapter）。
-        maven("https://jfrog.anythinktech.com/artifactory/china_sdk_test")
-        // Taku / AnyThink 官方调试工具。
+        // Taku 国内官网 Maven（core-taku 等）。
+        maven("https://jfrog.takuad.com/artifactory/china_sdk")
+        // Taku 官方调试工具。
         maven("https://jfrog.anythinktech.com/artifactory/debugger")
     }
 }
