@@ -9,6 +9,8 @@
 -keep interface com.lamps.sdk.core.CoreRewardMonitorCallback { public *; }
 -keep interface com.lamps.sdk.core.CoreOaidProvider { public *; }
 -keep interface com.lamps.sdk.core.CoreNightModeProvider { public *; }
+-keep interface com.lamps.sdk.reward.RewardAdProvider { public *; }
+-keep class com.lamps.sdk.reward.RewardAdInfo { public *; }
 -keep class com.lamps.sdk.webview.LampsWebView { *; }
 -keep class com.lamps.sdk.webview.GameCenterPageOptions { public *; }
 -keep class com.lamps.sdk.webview.GameCenterPageOptions { public *; }

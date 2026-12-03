@@ -146,11 +146,12 @@ internal object MonitorReporter {
 
     /** 穿山甲、优量汇按广告位类型区分，例如 `穿山甲BD`、`优量汇PD`；汇川报 `汇川SDK`；其他渠道保持原名。 */
     private fun LampsRewardAd.monitorUnionName(): String {
+        if (SdkChannel.CUSTOM.matchesId(slot.channelId)) return channelName
         val channel = SdkChannel.values().firstOrNull { it.matches(channelName) }
         return when (channel) {
             SdkChannel.CSJ, SdkChannel.GDT -> channel.displayName + slot.type.name
             SdkChannel.NOAH, SdkChannel.TAKU -> channel.displayName + "SDK"
-            null -> channelName
+            SdkChannel.CUSTOM, null -> channelName
         }
     }
 

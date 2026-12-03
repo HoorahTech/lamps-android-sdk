@@ -28,10 +28,7 @@ class LampsRewardAd internal constructor(
 
     /** 平台 SDK 实时 eCPM，单位：分。[release] 之后返回释放前的快照。 */
     val sdkPrice: Double
-        get() {
-            val current = adData?.getPrice() ?: 0.0
-            return if (current > 0.0) current else releasedSdkPrice
-        }
+        get() = adData?.readSdkPrice() ?: releasedSdkPrice
 
     @Volatile
     private var releasedSdkPrice: Double = 0.0
@@ -112,10 +109,13 @@ class LampsRewardAd internal constructor(
     @Synchronized
     internal fun release() {
         val ad = adData ?: return
-        releasedSdkPrice = runCatching { ad.getPrice() }.getOrDefault(0.0)
+        releasedSdkPrice = runCatching { ad.readSdkPrice() }.getOrNull() ?: 0.0
         runCatching { ad.release() }
         adData = null
     }
+
+    private fun RewardVideoAd.readSdkPrice(): Double? =
+        getAdInfo()?.ecpm?.takeIf { it.isFinite() && it > 0.0 }
 
     @Synchronized
     internal fun markLoading(): Boolean {

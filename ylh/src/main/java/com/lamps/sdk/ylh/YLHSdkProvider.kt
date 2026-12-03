@@ -18,7 +18,7 @@ internal class YLHSdkProvider : ISdkProvider {
     override val name: String = SdkChannel.GDT.name
 
     override fun supports(channel: ChannelInfoResponse): Boolean {
-        return SdkChannel.GDT.matches(channel.channelName)
+        return SdkChannel.GDT.matches(channel)
     }
 
     override fun shouldInitInternally(config: SdkConfig): Boolean = config.initYlhSdk

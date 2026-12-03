@@ -4,6 +4,7 @@ import android.os.SystemClock
 import com.lamps.sdk.BuildConfig
 import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.core.SdkInitMetrics
+import com.lamps.sdk.data.sdk.channel.SdkChannel
 import com.lamps.sdk.utils.DeviceUtils
 import com.lamps.sdk.utils.SdkLog
 import com.lamps.sdk.utils.ThreadUtils
@@ -136,7 +137,8 @@ internal object AppInitDataLoader {
                 slot.slotId.isNotBlank()
             } &&
             data.channelList.all { channel ->
-                channel.channelName.isNotBlank() && channel.channelAppId.isNotBlank()
+                channel.channelName.isNotBlank() &&
+                    (channel.channelAppId.isNotBlank() || SdkChannel.CUSTOM.matchesId(channel.channelId))
             }
     }
 

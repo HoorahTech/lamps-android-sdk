@@ -29,6 +29,8 @@
 -keep interface com.lamps.sdk.data.sdk.channel.SdkInitCallback { public *; }
 -keep class com.lamps.sdk.reward.LampsRewardAd { public *; }
 -keep interface com.lamps.sdk.reward.RewardAdLoadCallback { public *; }
+-keep interface com.lamps.sdk.reward.RewardAdProvider { public *; }
+-keep class com.lamps.sdk.reward.RewardAdInfo { public *; }
 -keep interface com.lamps.sdk.reward.RewardAdShowCallback { public *; }
 -keep class com.lamps.sdk.data.init.ChannelInfoResponse { public *; }
 -keep class com.lamps.sdk.data.init.RewardSlotResponse { public *; }

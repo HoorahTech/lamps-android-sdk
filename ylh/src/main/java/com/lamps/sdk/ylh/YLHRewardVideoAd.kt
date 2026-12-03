@@ -6,6 +6,7 @@ import android.os.Looper
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
+import com.lamps.sdk.reward.RewardAdInfo
 import com.lamps.sdk.reward.RewardAdShowCallback
 import com.lamps.sdk.utils.SdkLog
 import com.qq.e.ads.rewardvideo.RewardVideoAD
@@ -90,9 +91,10 @@ internal class YLHRewardVideoAd(
     @Volatile
     private var showCallback: RewardAdShowCallback? = null
 
-    override fun getPrice(): Double {
+    override fun getAdInfo(): RewardAdInfo? {
         // 优量汇官方：getECPM() 单位是分；-1 表示无权限或后台异常。
-        return rewardAd.ecpm.takeIf { it > 0 }?.toDouble() ?: 0.0
+        val ecpm = rewardAd.ecpm.takeIf { it > 0 }?.toDouble() ?: return null
+        return RewardAdInfo(ecpm)
     }
 
     internal fun hasLoadedAd(): Boolean = loaded.get() && rewardAd.isValid && !rewardAd.hasShown()

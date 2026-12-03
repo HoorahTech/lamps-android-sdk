@@ -6,6 +6,7 @@ import com.lamps.sdk.core.CoreOaidProvider
 import com.lamps.sdk.core.SdkUser
 import com.lamps.sdk.core.SdkUserStore
 import com.lamps.sdk.data.init.AppInitResponse
+import com.lamps.sdk.reward.RewardAdProvider
 
 /**
  * Core-side configuration snapshot. The public builder lives in the sdk module.
@@ -19,7 +20,8 @@ class SdkConfig(
     val initPangleSdk: Boolean,
     val initYlhSdk: Boolean,
     val initNoahSdk: Boolean,
-    val initTakuSdk: Boolean
+    val initTakuSdk: Boolean,
+    val rewardAdProvider: RewardAdProvider? = null
 ) {
     @Volatile
     internal var applicationContext: Context? = null

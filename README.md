@@ -40,6 +40,7 @@ dependencies {
     implementation("io.github.hoorahtech:ylh:<version>")    // 可选
     implementation("io.github.hoorahtech:noah:<version>")   // 可选，已内置 Noah SDK
     implementation("io.github.hoorahtech:taku:<version>")   // 可选，塔酷聚合。POM 会传递官方 core-taku + ADX Necessary
+    implementation("io.github.hoorahtech:custom-ad:<version>") // 可选，宿主提供的激励视频
     implementation("io.github.hoorahtech:alipay:<version>") // 可选，支付宝。POM 会传递官方支付宝 SDK
     debugImplementation("io.github.hoorahtech:sdk-tools:<version>") // 仅调试
 }
@@ -113,6 +114,35 @@ LampsSdk.startAsync(object : InitCallback {
 `setNightModeProvider` 由宿主提供全局日夜间。每次 `navigateToGameCenter` / `getGameCenterView` 都会重新读取。`GameCenterConfig.setNightMode` 有值时优先用单次配置，未设再用这个全局值；都未设置时默认日间。
 
 `startAsync` 完成前不要使用LampsSdk能力。可使用 `LampsSdk.isSdkReady()` 查询当前状态，使用 `LampsSdk.getSdkVersion()` 获取 SDK 版本。
+
+## 宿主激励视频 Provider
+
+宿主引入与 `sdk` 同版本的 `io.github.hoorahtech:custom-ad` 后，可在初始化配置中调用 `setRewardAdProvider(provider)`。组件随应用启动自动注册。
+
+接口在 `channelList` 下发 `channelId: "CUSTOM"` 和渠道名（例如 `channelName: "渠道自定义"`），在 `rewardAdSlots` 下发该渠道的有效广告位。每个匹配广告位形成一个候选，与其他下发渠道按 eCPM 竞价。广告位列表为空时，加载返回 `SLOT_NOT_FOUND`（`2003`）。
+
+```kotlin
+import com.lamps.sdk.config.LampsConfig
+import com.lamps.sdk.reward.RewardAdProvider
+
+val config = LampsConfig.Builder()
+    .appId("your_app_id")
+    .setRewardAdProvider(RewardAdProvider {
+        AppRewardVideoAd()
+    })
+    .build()
+```
+
+Provider 无参创建广告实例，宿主通过自身配置选择实际广告位。展示时通过 `showAD(activity, callback)` 提供当前 `Activity`。`AppRewardVideoAd` 是宿主对现有广告能力的包装类，继承 `com.lamps.sdk.data.sdk.channel.RewardVideoAd`，实现以下方法。
+
+- `loadAD(callback)` 加载广告，成功时调用 `callback.onLoadSuccess(this)`，失败时调用 `callback.onLoadFailed(code, message)`。每个候选创建一个独立实例，加载成功后等待 Lamps 竞价选中，再由 SDK 调用展示。
+- `getAdInfo()` 可选，通过 `RewardAdInfo(ecpm)` 返回报价，单位为分。缺少有效 eCPM 时使用接口广告位的 `price`。
+- `showAD(activity, callback)` 展示广告，并转发 `onAdShown`、`onAdClicked`、`onAdRewarded`、`onAdClosed`、`onAdShowFailed`。`onAdRewarded` 在宿主确认奖励有效时触发。
+- `release()` 释放广告资源、回调和待执行任务。SDK 在竞价落败、展示关闭或失败，以及页面销毁时调用。
+
+宿主加载超时为 1.5 秒，与内置渠道一致。SDK 负责切回主线程处理回调，过滤重复的加载、曝光、奖励和终结回调。宿主负责提前准备其广告能力，其他渠道继续使用现有初始化配置。
+
+Lamps 生成本轮 `requestId`，解析 `forwardSource`，并使用接口下发的广告位 ID 和渠道名上报监测。各候选加载产生 RM，最终胜出产生 WM，展示、点击、奖励分别产生 PM、CM、DM。游戏请求、曝光、点击和价格累计走现有流程。
 
 ## 登录用户
 

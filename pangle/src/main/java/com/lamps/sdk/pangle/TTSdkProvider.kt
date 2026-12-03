@@ -18,7 +18,7 @@ internal class TTSdkProvider : ISdkProvider {
     override val name: String = SdkChannel.CSJ.name
 
     override fun supports(channel: ChannelInfoResponse): Boolean {
-        return SdkChannel.CSJ.matches(channel.channelName)
+        return SdkChannel.CSJ.matches(channel)
     }
 
     override fun shouldInitInternally(config: SdkConfig): Boolean = config.initPangleSdk

@@ -7,6 +7,7 @@ import com.lamps.sdk.data.init.RewardSlotResponse
 import com.lamps.sdk.data.monitor.MonitorReporter
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
+import com.lamps.sdk.data.sdk.channel.SdkChannel
 import com.lamps.sdk.data.sdk.provider.SdkProviderRegistry
 import com.lamps.sdk.reward.LampsRewardAd
 import com.lamps.sdk.reward.RewardAdLoadCallback
@@ -132,11 +133,34 @@ internal object SdkRewardDispatcher {
         forwardSource: String
     ): List<LampsRewardAd> {
         return slots.mapNotNull { slot ->
-            val channel = channelList.firstOrNull { it.channelName == slot.channelName }
-                ?: return@mapNotNull null
+            val channel = findChannel(slot, channelList) ?: return@mapNotNull null
             SdkProviderRegistry.all().firstOrNull { it.supports(channel) }?.let { provider ->
-                LampsRewardAd(provider, slot, requestId, forwardSource)
+                val resolvedSlot = if (SdkChannel.CUSTOM.matchesId(channel.channelId)) {
+                    RewardSlotResponse(
+                        slotId = slot.slotId,
+                        type = slot.type,
+                        price = slot.price,
+                        channelName = channel.channelName,
+                        channelId = channel.channelId
+                    )
+                } else {
+                    slot
+                }
+                LampsRewardAd(provider, resolvedSlot, requestId, forwardSource)
             }
+        }
+    }
+
+    private fun findChannel(
+        slot: RewardSlotResponse,
+        channelList: List<ChannelInfoResponse>
+    ): ChannelInfoResponse? {
+        if (SdkChannel.CUSTOM.matchesId(slot.channelId)) {
+            return channelList.firstOrNull { SdkChannel.CUSTOM.matchesId(it.channelId) }
+        }
+        return channelList.firstOrNull { channel ->
+            channel.channelName == slot.channelName &&
+                (slot.channelId.isBlank() || !SdkChannel.CUSTOM.matchesId(channel.channelId))
         }
     }
 

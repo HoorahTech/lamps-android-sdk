@@ -4,6 +4,7 @@ import com.lamps.sdk.core.CoreNightModeProvider
 import com.lamps.sdk.core.CoreOaidProvider
 import com.lamps.sdk.core.NightModeProvider
 import com.lamps.sdk.core.OaidProvider
+import com.lamps.sdk.reward.RewardAdProvider
 
 /**
  * SDK 初始化配置。
@@ -21,7 +22,8 @@ class LampsConfig private constructor(
     val initPangleSdk: Boolean,
     val initYlhSdk: Boolean,
     val initNoahSdk: Boolean,
-    val initTakuSdk: Boolean
+    val initTakuSdk: Boolean,
+    val rewardAdProvider: RewardAdProvider?
 ) {
     internal fun toSdkConfig(): SdkConfig = SdkConfig(
         appId = appId,
@@ -36,7 +38,8 @@ class LampsConfig private constructor(
         initPangleSdk = initPangleSdk,
         initYlhSdk = initYlhSdk,
         initNoahSdk = initNoahSdk,
-        initTakuSdk = initTakuSdk
+        initTakuSdk = initTakuSdk,
+        rewardAdProvider = rewardAdProvider
     )
 
     class Builder {
@@ -49,6 +52,7 @@ class LampsConfig private constructor(
         private var needInitYlhSdk: Boolean = true
         private var needInitNoahSdk: Boolean = true
         private var needInitTakuSdk: Boolean = true
+        private var rewardAdProvider: RewardAdProvider? = null
 
         fun appId(appId: String) = apply { this.appId = appId }
 
@@ -72,6 +76,10 @@ class LampsConfig private constructor(
 
         fun setLampsInitTakuSdk(enable: Boolean) = apply { needInitTakuSdk = enable }
 
+        fun setRewardAdProvider(provider: RewardAdProvider) = apply {
+            rewardAdProvider = provider
+        }
+
         fun build(): LampsConfig = LampsConfig(
             appId = appId.trim(),
             oaidProvider = oaidProvider,
@@ -81,7 +89,8 @@ class LampsConfig private constructor(
             initPangleSdk = needInitPangleSdk,
             initYlhSdk = needInitYlhSdk,
             initNoahSdk = needInitNoahSdk,
-            initTakuSdk = needInitTakuSdk
+            initTakuSdk = needInitTakuSdk,
+            rewardAdProvider = rewardAdProvider
         )
     }
 }

@@ -18,7 +18,7 @@ internal class NoahSdkProvider : ISdkProvider {
     override val name: String = SdkChannel.NOAH.name
 
     override fun supports(channel: ChannelInfoResponse): Boolean {
-        return SdkChannel.NOAH.matches(channel.channelName)
+        return SdkChannel.NOAH.matches(channel)
     }
 
     override fun shouldInitInternally(config: SdkConfig): Boolean = config.initNoahSdk

@@ -6,6 +6,7 @@ import android.os.Looper
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
+import com.lamps.sdk.reward.RewardAdInfo
 import com.lamps.sdk.reward.RewardAdShowCallback
 import com.lamps.sdk.utils.SdkLog
 import com.noah.api.AdError
@@ -39,9 +40,10 @@ internal class NoahRewardVideoAd(
     @Volatile
     private var showCallback: RewardAdShowCallback? = null
 
-    override fun getPrice(): Double {
+    override fun getAdInfo(): RewardAdInfo? {
         // 汇川公开文档未写单位；heroes 现网把 RewardedVideoAd.price 当「分」参与比价和 sendWinNotification。
-        return rewardAd?.price?.takeIf { it > 0.0 } ?: 0.0
+        val ecpm = rewardAd?.price?.takeIf { it > 0.0 } ?: return null
+        return RewardAdInfo(ecpm)
     }
 
     internal fun hasLoadedAd(): Boolean = rewardAd != null

@@ -12,4 +12,4 @@ publish:
     - test -n "$MAVEN_CENTRAL_USERNAME"
     - test -n "$MAVEN_CENTRAL_PASSWORD"
     - test -n "$GPG_PRIVATE_KEY"
-    - ./gradlew --no-daemon :core:publishToMavenCentral :sdk:publishToMavenCentral :pangle:publishToMavenCentral :ylh:publishToMavenCentral :noah:publishToMavenCentral :sdk-tools:publishToMavenCentral
+    - ./gradlew --no-daemon :core:publishToMavenCentral :sdk:publishToMavenCentral :pangle:publishToMavenCentral :ylh:publishToMavenCentral :noah:publishToMavenCentral :custom-ad:publishToMavenCentral :sdk-tools:publishToMavenCentral

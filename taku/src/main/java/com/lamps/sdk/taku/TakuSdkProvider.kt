@@ -17,7 +17,7 @@ internal class TakuSdkProvider : ISdkProvider {
     override val name: String = SdkChannel.TAKU.name
 
     override fun supports(channel: ChannelInfoResponse): Boolean {
-        return SdkChannel.TAKU.matches(channel.channelName)
+        return SdkChannel.TAKU.matches(channel)
     }
 
     override fun shouldInitInternally(config: SdkConfig): Boolean = config.initTakuSdk

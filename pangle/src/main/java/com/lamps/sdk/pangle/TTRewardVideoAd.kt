@@ -11,6 +11,7 @@ import com.bytedance.sdk.openadsdk.TTRewardVideoAd as PangleRewardVideoAd
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
+import com.lamps.sdk.reward.RewardAdInfo
 import com.lamps.sdk.reward.RewardAdShowCallback
 import com.lamps.sdk.utils.SdkLog
 import java.util.concurrent.TimeoutException
@@ -50,14 +51,16 @@ internal class TTRewardVideoAd(
     @Volatile
     private var showCallback: RewardAdShowCallback? = null
 
-    override fun getPrice(): Double {
-        val extra = rewardAd?.mediaExtraInfo ?: return 0.0
+    override fun getAdInfo(): RewardAdInfo? {
+        val extra = rewardAd?.mediaExtraInfo ?: return null
         // CSJ 客户端竞价读 price；GroMore 读 ecpm。官方竞价口径均为分。
         // 不读 cpm / 商品 effective_price，避免和竞价 eCPM 混单位。
-        return readFen(extra, "price")
+        val ecpm = readFen(extra, "price")
             ?: readFen(extra, "ecpm")
             ?: readFen(extra, "eCPM")
-            ?: serverBidPrice
+            ?: serverBidPrice.takeIf { it > 0.0 }
+            ?: return null
+        return RewardAdInfo(ecpm)
     }
 
     private fun readFen(extra: Map<String, Any>, key: String): Double? {
