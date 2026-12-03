@@ -60,6 +60,11 @@ val useLocalLamps = rootProject.findProperty("useLocalLamps")?.toString()?.toBoo
 dependencies {
     implementation("com.google.android.material:material:1.11.0")
     implementation("androidx.viewpager2:viewpager2:1.0.0")
+    implementation("io.github.hoorahtech:pangle-ads-sdk-pro:${rootProject.property("PANGLE_ADS_SDK_PRO_VERSION")}") {
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk7")
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-jdk8")
+    }
 
     if (useLocalLamps) {
         implementation(project(":sdk"))
@@ -67,6 +72,7 @@ dependencies {
         implementation(project(":ylh"))
         implementation(project(":noah"))
         implementation(project(":taku"))
+        implementation(project(":custom-ad"))
         implementation(project(":alipay"))
         debugImplementation(project(":sdk-tools"))
     } else {
@@ -74,6 +80,7 @@ dependencies {
         implementation("io.github.hoorahtech:ylh:$lampsVersion")
         implementation("io.github.hoorahtech:noah:$lampsVersion")
         implementation("io.github.hoorahtech:taku:$lampsVersion")
+        implementation("io.github.hoorahtech:custom-ad:$lampsVersion")
         implementation("io.github.hoorahtech:alipay:$lampsVersion")
         implementation("io.github.hoorahtech:sdk:$lampsVersion")
         debugImplementation("io.github.hoorahtech:sdk-tools:$lampsVersion")

@@ -144,6 +144,18 @@ Provider 无参创建广告实例，宿主通过自身配置选择实际广告�
 
 Lamps 生成本轮 `requestId`，解析 `forwardSource`，并使用接口下发的广告位 ID 和渠道名上报监测。各候选加载产生 RM，最终胜出产生 WM，展示、点击、奖励分别产生 PM、CM、DM。游戏请求、曝光、点击和价格累计走现有流程。
 
+### Demo 测试
+
+宿主在加载广告前完成穿山甲 SDK 初始化，并将示例 `setCodeId` 中的值换成自己的激励视频代码位。
+
+```kotlin
+.setRewardAdProvider { DemoPangleRewardAd() }
+```
+
+使用 `useLocalLamps=true` 构建 `demo`，进入游戏页后触发激励视频。可通过 `adb logcat -s LampsDemo` 查看监测日志。
+
+测试环境需为 Demo 应用下发 `CUSTOM` 渠道及有效广告位，并下发 `CSJ` 渠道的穿山甲 App ID。`DemoPangleRewardAd` 使用固定的穿山甲激励视频代码位 `988596391`。Lamps 竞价和监测使用接口下发的 `CUSTOM` 广告位。
+
 ## 登录用户
 
 媒体在登录、资料变更或切换账号时，把当前用户整份交给 SDK。SDK 只保存在进程内存里，不写入本地，也不传给 H5、埋点和广告。`init` 前后都可以调用，不依赖 `startAsync` 成功。

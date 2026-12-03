@@ -14,6 +14,7 @@ class DemoApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        instance = this
         val accepted = LampsSdk.init(
             this,
             LampsConfig.Builder()
@@ -22,6 +23,7 @@ class DemoApplication : Application() {
                 .setNightModeProvider { NightMode.DAY }
                 .setDebug(true)
                 .setCustomData(mapOf("source" to "demo"))
+                .setRewardAdProvider { DemoPangleRewardAd() }
                 .build()
         )
         Log.i(TAG, "init accepted=$accepted")
@@ -51,6 +53,9 @@ class DemoApplication : Application() {
     }
 
     companion object {
+        internal lateinit var instance: DemoApplication
+            private set
+
         const val TAG = "LampsDemo"
         const val DEMO_OAID = "demo-oaid-from-media"
     }
