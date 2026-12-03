@@ -17,6 +17,7 @@ import com.lamps.sdk.data.sdk.channel.SdkChannel
 import com.lamps.sdk.reward.LampsRewardAd
 import com.lamps.sdk.utils.SdkLog
 import org.json.JSONObject
+import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 
 internal object MonitorReporter {
@@ -156,7 +157,7 @@ internal object MonitorReporter {
     }
 
     private fun Double.asMonitorPrice(): String {
-        return if (this % 1.0 == 0.0) toLong().toString() else toString()
+        return String.format(Locale.US, "%.2f", this)
     }
 
     private val PAYLOAD_FIELDS = listOf(

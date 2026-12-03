@@ -3,6 +3,7 @@ package com.lamps.sdk.taku
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import com.anythink.core.api.ATAdConst
 import com.anythink.core.api.ATAdInfo
 import com.anythink.core.api.AdError
 import com.anythink.rewardvideo.api.ATRewardVideoAd
@@ -120,19 +121,14 @@ internal class TakuRewardVideoAd(
     }
 
     override fun getAdInfo(): RewardAdInfo? {
-        // 与其他渠道保持一致：eCPM 直接按「分」参与比价，不再乘 100。
-        // Taku 会按广告源货币换算 eCPM，非人民币广告源不做二次换算，返回 null
-        // 让上层回落到服务端下发的同口径 slot price。
+        // ATAdInfo.getEcpm() 的默认单位通常是人民币元，竞价统一使用人民币分。
+        // 通过 SDK 提供的 RMB_CENT 目标币种直接获取换算后的价格，避免手动乘 100。
         val adInfo = latestAdInfo ?: runCatching { rewardAd.checkValidAdCaches()?.firstOrNull() }.getOrNull()
-        val ecpm = adInfo?.ecpm?.takeIf { it > 0.0 } ?: return null
-        val currency = adInfo.currency.orEmpty()
-        if (currency.isNotEmpty() && !currency.equals("CNY", ignoreCase = true) &&
-            !currency.equals("RMB", ignoreCase = true)
-        ) {
-            SdkLog.w("Taku reward ecpm currency $currency is not CNY, fallback to slot price")
-            return null
-        }
-        return RewardAdInfo(ecpm)
+        val ecpmFen = adInfo
+            ?.getEcpm(ATAdConst.CURRENCY.RMB_CENT)
+            ?.takeIf { it.isFinite() && it > 0.0 }
+            ?: return null
+        return RewardAdInfo(ecpmFen)
     }
 
     override fun loadAD(callback: RewardAdSdkLoadCallback) {
@@ -198,6 +194,7 @@ internal class TakuRewardVideoAd(
         SdkLog.d(
             "Taku reward $event network=${adInfo.networkName.orEmpty()}, " +
                 "ecpm=${adInfo.ecpm} ${adInfo.currency.orEmpty()}, " +
+                "ecpmFen=${adInfo.getEcpm(ATAdConst.CURRENCY.RMB_CENT)}, " +
                 "placement=${adInfo.networkPlacementId.orEmpty()}"
         )
     }
