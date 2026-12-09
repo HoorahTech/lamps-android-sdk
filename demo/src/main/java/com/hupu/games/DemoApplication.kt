@@ -23,6 +23,7 @@ class DemoApplication : Application() {
                 .setNightModeProvider { NightMode.DAY }
                 .setDebug(true)
                 .setCustomData(mapOf("source" to "demo"))
+                .setUserPortraits(listOf("体育", "游戏"))
                 .setRewardAdProvider { DemoPangleRewardAd() }
                 .build()
         )

@@ -99,7 +99,8 @@ internal object AppInitDataLoader {
             appId = config.appId,
             version = BuildConfig.SDK_VERSION,
             oaid = config.resolveOaid(),
-            os = "Android"
+            os = "Android",
+            userPortraits = config.userPortraits
         )
         return HttpAppInitDataRepository().getAppInitData(request).fold(
             onSuccess = { snapshot ->

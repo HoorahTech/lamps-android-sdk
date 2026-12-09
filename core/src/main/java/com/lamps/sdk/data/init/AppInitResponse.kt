@@ -62,7 +62,8 @@ internal data class AppInitRequest(
     val appId: String,
     val version: String,
     val oaid: String,
-    val os: String
+    val os: String,
+    val userPortraits: List<String> = emptyList()
 )
 
 internal data class AppInitDataSnapshot(

@@ -100,6 +100,7 @@ object LampsSdkDebug {
                 line("androidId", DeviceUtils.androidId(app))
                 line("appVersion", DeviceUtils.appVersion(app))
                 line("customData", config?.customData.orEmpty())
+                line("userPortraits", config?.userPortraits.orEmpty())
             },
             section("SDK初始化阶段耗时") {
                 val timings = SdkInitMetrics.snapshots()

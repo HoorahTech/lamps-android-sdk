@@ -1,10 +1,10 @@
 package com.lamps.sdk.data.init
 
 import com.lamps.sdk.utils.HttpUtils
+import org.json.JSONArray
 
-
-internal class HttpAppInitDataRepository  {
-     fun getAppInitData(request: AppInitRequest): Result<AppInitDataSnapshot> {
+internal class HttpAppInitDataRepository {
+    fun getAppInitData(request: AppInitRequest): Result<AppInitDataSnapshot> {
         return HttpUtils.get(
             path = APP_INIT_DATA_PATH,
             query = mapOf(
@@ -12,7 +12,10 @@ internal class HttpAppInitDataRepository  {
                 "appid" to request.appId,
                 "version" to request.version,
                 "oaid" to request.oaid,
-                "os" to request.os
+                "os" to request.os,
+                "userPortraits" to request.userPortraits
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { JSONArray(it).toString() }
             )
         ).fold(
             onSuccess = { response ->

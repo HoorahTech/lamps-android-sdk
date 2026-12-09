@@ -117,6 +117,24 @@ object LampsSdk {
         SdkRuntime.clearUser()
     }
 
+    /**
+     * 更新配置。当前仅同步 [LampsConfig.userPortraits]；需先 [init]，不重拉 config。
+     *
+     * ```
+     * LampsSdk.updateConfig(
+     *   LampsConfig.Builder().setUserPortraits(listOf("体育", "游戏")).build()
+     * )
+     * ```
+     */
+    @JvmStatic
+    fun updateConfig(config: LampsConfig?): Boolean {
+        if (config == null) {
+            SdkLog.e("updateConfig ignored: config is null")
+            return false
+        }
+        return SdkRuntime.updateUserPortraits(config.userPortraits)
+    }
+
     @JvmStatic
     fun isSdkReady(): Boolean = SdkRuntime.isReady()
 

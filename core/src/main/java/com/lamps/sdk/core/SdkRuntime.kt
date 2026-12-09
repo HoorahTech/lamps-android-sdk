@@ -132,6 +132,17 @@ object SdkRuntime {
         SdkUserStore.clear()
     }
 
+    /** 更新 userPortraits。未 init 返回 false；不重拉 config。 */
+    fun updateUserPortraits(portraits: List<String>): Boolean {
+        if (runtime.get() == InitState.Uninitialized) {
+            SdkLog.e("updateConfig ignored: call init() first")
+            return false
+        }
+        return SdkConfig.updateUserPortraits(portraits).also { ok ->
+            if (!ok) SdkLog.e("updateConfig ignored: config is unavailable")
+        }
+    }
+
     fun loadReward(
         activity: Activity,
         callback: RewardAdLoadCallback,

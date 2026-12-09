@@ -21,8 +21,13 @@ class SdkConfig(
     val initYlhSdk: Boolean,
     val initNoahSdk: Boolean,
     val initTakuSdk: Boolean,
+    userPortraits: List<String> = emptyList(),
     val rewardAdProvider: RewardAdProvider? = null
 ) {
+    @Volatile
+    var userPortraits: List<String> = ArrayList(userPortraits)
+        private set
+
     @Volatile
     internal var applicationContext: Context? = null
 
@@ -57,6 +62,13 @@ class SdkConfig(
         internal fun init(context: Context, config: SdkConfig) {
             config.applicationContext = context.applicationContext
             instance = config
+        }
+
+        /** 仅更新 userPortraits，不重拉 config。 */
+        internal fun updateUserPortraits(portraits: List<String>): Boolean {
+            val current = instance ?: return false
+            current.userPortraits = ArrayList(portraits)
+            return true
         }
     }
 }
