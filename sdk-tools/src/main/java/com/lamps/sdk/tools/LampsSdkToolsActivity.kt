@@ -160,7 +160,7 @@ class LampsSdkToolsActivity : Activity() {
     }
 
     private fun apiEnvButtonText(): String {
-        return "配置环境: ${LampsSdkDebug.apiEnvLabel(this)}  ${LampsSdkDebug.apiBaseUrl(this)}\n点击切换 dev / 线上"
+        return "配置环境: ${LampsSdkDebug.apiEnvLabel(this)}  ${LampsSdkDebug.apiBaseUrl(this)}\n点击切换 dev / 预发 / 线上"
     }
 
     private fun createChannelToolButton(title: String, onClick: () -> Unit): Button {

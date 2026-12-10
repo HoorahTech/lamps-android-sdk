@@ -1,12 +1,12 @@
 package com.lamps.sdk.utils
 
 import android.content.Context
-import com.lamps.sdk.BuildConfig
 import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.init.AppInitDataCache
 
 internal object LampsApiHost {
     const val DEV_URL = "https://lamps-api-sit.hoorahgo.com"
+    const val STG_URL = "https://lamps-api-stg.hoorahgo.com"
     const val PROD_URL = "https://lamps-api.hoorahgo.com"
 
     private const val PREFS_NAME = "lamps_sdk"
@@ -14,6 +14,7 @@ internal object LampsApiHost {
 
     enum class Env(val label: String, val baseUrl: String) {
         DEV("dev", DEV_URL),
+        STG("预发", STG_URL),
         PROD("线上", PROD_URL)
     }
 
@@ -26,6 +27,7 @@ internal object LampsApiHost {
             .getString(KEY_API_ENV, null)
         currentEnv = when (saved) {
             Env.DEV.name -> Env.DEV
+            Env.STG.name -> Env.STG
             Env.PROD.name -> Env.PROD
             else -> defaultEnv()
         }
@@ -45,6 +47,7 @@ internal object LampsApiHost {
     fun envName(context: Context? = null): String {
         return when (current(context)) {
             Env.DEV -> "dev"
+            Env.STG -> "stg"
             Env.PROD -> "prd"
         }
     }
@@ -61,7 +64,11 @@ internal object LampsApiHost {
     }
 
     fun toggle(context: Context): Env {
-        val next = if (current(context) == Env.PROD) Env.DEV else Env.PROD
+        val next = when (current(context)) {
+            Env.PROD -> Env.DEV
+            Env.DEV -> Env.STG
+            Env.STG -> Env.PROD
+        }
         set(context, next)
         return next
     }
