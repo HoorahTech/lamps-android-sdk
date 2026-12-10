@@ -50,8 +50,6 @@ dependencyResolutionManagement {
         maven("https://artifact.bytedance.com/repository/pangle")
         // Taku 国内官网 Maven（core-taku 等）。
         maven("https://jfrog.takuad.com/artifactory/china_sdk")
-        // Taku 官方调试工具。
-        maven("https://jfrog.anythinktech.com/artifactory/debugger")
     }
 }
 

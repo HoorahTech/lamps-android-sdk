@@ -57,7 +57,7 @@ class LampsSdkToolsActivity : Activity() {
         val scrollContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(
-                createChannelToolsBar(),
+                createToolsBar(),
                 LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
@@ -124,11 +124,11 @@ class LampsSdkToolsActivity : Activity() {
         }
     }
 
-    private fun createChannelToolsBar(): View {
+    private fun createToolsBar(): View {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(8))
-            apiEnvButton = createChannelToolButton(apiEnvButtonText()) {
+            apiEnvButton = createToolButton(apiEnvButtonText()) {
                 val next = LampsSdkDebug.toggleApiEnv(this@LampsSdkToolsActivity)
                 refreshApiEnvButton()
                 Toast.makeText(
@@ -138,18 +138,6 @@ class LampsSdkToolsActivity : Activity() {
                 ).show()
             }
             addView(apiEnvButton)
-            addView(createChannelToolButton("穿山甲调试工具") {
-                ChannelSdkTools.startPangle(this@LampsSdkToolsActivity)
-            })
-            addView(createChannelToolButton("优量汇调试工具") {
-                ChannelSdkTools.startYlh(this@LampsSdkToolsActivity)
-            })
-            addView(createChannelToolButton("汇川预览工具") {
-                ChannelSdkTools.startNoah(this@LampsSdkToolsActivity)
-            })
-            addView(createChannelToolButton("塔酷调试工具") {
-                ChannelSdkTools.startTaku(this@LampsSdkToolsActivity)
-            })
         }
     }
 
@@ -163,7 +151,7 @@ class LampsSdkToolsActivity : Activity() {
         return "配置环境: ${LampsSdkDebug.apiEnvLabel(this)}  ${LampsSdkDebug.apiBaseUrl(this)}\n点击切换 dev / 预发 / 线上"
     }
 
-    private fun createChannelToolButton(title: String, onClick: () -> Unit): Button {
+    private fun createToolButton(title: String, onClick: () -> Unit): Button {
         return Button(this).apply {
             text = title
             isAllCaps = false
