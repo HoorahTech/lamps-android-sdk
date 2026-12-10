@@ -74,6 +74,18 @@ internal class GameWebViewActionBar @JvmOverloads constructor(
         onExitClick = listener
     }
 
+    internal fun setBarVisible(visible: Boolean) {
+        visibility = if (visible) View.VISIBLE else View.GONE
+        if (visible) {
+            firstRunGuide = GameActionBarGuide.tryShow(this)
+            if (firstRunGuide == null) scheduleCollapse()
+        } else {
+            firstRunGuide?.dismiss(resumeCollapse = false)
+            firstRunGuide = null
+            cancelCollapse()
+        }
+    }
+
     internal fun pauseAutoCollapse() {
         collapsePaused = true
         cancelCollapse()
@@ -97,8 +109,10 @@ internal class GameWebViewActionBar @JvmOverloads constructor(
                 placeAtTopRight()
                 isInitiallyPositioned = true
             }
-            firstRunGuide = GameActionBarGuide.tryShow(this)
-            if (firstRunGuide == null) scheduleCollapse()
+            if (visibility == View.VISIBLE) {
+                firstRunGuide = GameActionBarGuide.tryShow(this)
+                if (firstRunGuide == null) scheduleCollapse()
+            }
         }
     }
 

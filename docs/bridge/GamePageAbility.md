@@ -37,3 +37,15 @@
   "msg": "url 无效，须为完整 http(s) URL"
 }
 ```
+
+## 操作栏
+
+游戏页容器的操作栏默认隐藏。H5 可通过 `lamps.game.actionBar` 控制显隐：
+
+```JSON
+{
+  "visible": true
+}
+```
+
+将 `visible` 设为 `false` 即隐藏。参数缺失或不是布尔值时返回 code 801；非游戏页容器调用也返回 code 801。成功时返回格式与其他通用 ability 一致。

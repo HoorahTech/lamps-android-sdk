@@ -18,6 +18,7 @@ internal class GameWebViewActivity : Activity() {
     private lateinit var webView: LampsWebView
     private lateinit var initialUrl: String
     private var session: GameSession? = null
+    private lateinit var actionBar: GameWebViewActionBar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,8 +93,11 @@ internal class GameWebViewActivity : Activity() {
     }
 
     private fun attachActionBar() {
+        actionBar = GameWebViewActionBar(this).apply {
+            visibility = View.GONE
+        }
         addContentView(
-            GameWebViewActionBar(this).apply {
+            actionBar.apply {
                 setOnRestartClickListener {
                     if (webView.url.isNullOrBlank() || webView.url != initialUrl) {
                         webView.loadUrl(initialUrl)
@@ -105,6 +109,10 @@ internal class GameWebViewActivity : Activity() {
             },
             FrameLayout.LayoutParams(dp(86), dp(32), Gravity.TOP or Gravity.START)
         )
+    }
+
+    internal fun setGameActionBarVisible(visible: Boolean) {
+        if (::actionBar.isInitialized) actionBar.setBarVisible(visible)
     }
 
     private fun dp(value: Int): Int {
