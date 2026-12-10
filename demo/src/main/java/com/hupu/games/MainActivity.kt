@@ -1,30 +1,42 @@
 package com.hupu.games
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Button
 import android.widget.EditText
-import android.widget.RadioGroup
+import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.ComponentActivity
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.lamps.sdk.LampsSdk
 import com.lamps.sdk.LampsUser
 import com.lamps.sdk.config.GameCenterConfig
 import com.lamps.sdk.config.NightMode
 
-class MainActivity : Activity() {
+class MainActivity : ComponentActivity() {
+
+    private lateinit var statusText: TextView
+    private val onSdkStatusChanged = { refreshStatus() }
+    private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
+        val contents = result.contents ?: return@registerForActivityResult
+        DemoSchemaDispatcher.dispatch(this, contents)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        statusText = findViewById(R.id.sdkStatusText)
         SdkToolsBinder.bind(this, findViewById(R.id.openSdkToolsButton))
 
+        findViewById<Button>(R.id.scanSchemaButton).setOnClickListener {
+            scanLauncher.launch(scanOptions())
+        }
+
         findViewById<Button>(R.id.navigateGameCenterButton).setOnClickListener {
-            val config = GameCenterConfig.Builder()
-                .setNightMode(NightMode.NIGHT)
-                .setTrackCustomData(hashMapOf("a" to "aaa"))
-                .build()
-            LampsSdk.navigateToGameCenter(this, config)
+            LampsSdk.navigateToGameCenter(this, selectedGameCenterConfig())
         }
 
         findViewById<Button>(R.id.navigateGameButton).setOnClickListener {
@@ -55,6 +67,62 @@ class MainActivity : Activity() {
             LampsSdk.clearUser()
             Toast.makeText(this, "已退出登录", Toast.LENGTH_SHORT).show()
         }
+
+        if (savedInstanceState == null) {
+            dispatchViewIntent(intent)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        dispatchViewIntent(intent)
+    }
+
+    private fun scanOptions(): ScanOptions {
+        return ScanOptions().apply {
+            setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+            setPrompt(getString(R.string.scan_schema_prompt))
+            setBeepEnabled(false)
+            setOrientationLocked(true)
+        }
+    }
+
+    private fun dispatchViewIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val raw = intent.dataString ?: return
+        DemoSchemaDispatcher.dispatch(this, raw)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        DemoApplication.addSdkStatusListener(onSdkStatusChanged)
+    }
+
+    override fun onStop() {
+        DemoApplication.removeSdkStatusListener(onSdkStatusChanged)
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshStatus()
+    }
+
+    private fun refreshStatus() {
+        if (!::statusText.isInitialized) return
+        statusText.text = buildStatusText()
+    }
+
+    private fun buildStatusText(): String {
+        val ready = if (LampsSdk.isSdkReady()) "已就绪" else "未就绪"
+        return buildString {
+            append("${LampsSdk.getSdkVersion()} · $ready")
+            append("\nappId ${DemoApplication.DEMO_APP_ID}")
+            DemoApplication.lastStartError?.let { error ->
+                append("\n$error")
+            }
+        }
     }
 
     private fun textOf(id: Int): String {
@@ -62,18 +130,21 @@ class MainActivity : Activity() {
     }
 
     private fun selectedGameCenterConfig(): GameCenterConfig {
-        val nightMode = when (findViewById<RadioGroup>(R.id.gameCenterNightModeGroup).checkedRadioButtonId) {
+        val nightMode = when (findViewById<MaterialButtonToggleGroup>(R.id.gameCenterNightModeGroup).checkedButtonId) {
             R.id.nightModeDay -> NightMode.DAY
             R.id.nightModeNight -> NightMode.NIGHT
             else -> null
         }
-        return demoGameCenterConfig(nightMode)
+        return demoGameCenterConfig(nightMode, hideTitle = false)
     }
 }
 
-internal fun demoGameCenterConfig(nightMode: NightMode? = null): GameCenterConfig {
+internal fun demoGameCenterConfig(
+    nightMode: NightMode? = null,
+    hideTitle: Boolean = true,
+): GameCenterConfig {
     return GameCenterConfig.Builder()
         .apply { if (nightMode != null) setNightMode(nightMode) }
-        .setHideTitle(true)
+        .setHideTitle(hideTitle)
         .build()
 }
