@@ -38,6 +38,9 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".PangleRewardTestActivity"
+            android:exported="false" />
+        <activity
             android:name=".DemoTabActivity"
             android:exported="false" />
         <activity

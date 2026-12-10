@@ -1,4 +1,4 @@
-package com.hupu.games
+package com.hoorah.rating
 
 import android.app.Application
 import android.util.Log
@@ -62,7 +62,7 @@ class DemoApplication : Application() {
             private set
 
         const val TAG = "LampsDemo"
-        const val DEMO_APP_ID = "10001"
+        const val DEMO_APP_ID = "g1e6fs9run7k"
         const val DEMO_OAID = "demo-oaid-from-media"
 
 

@@ -1,4 +1,4 @@
-package com.hupu.games
+package com.hoorah.rating
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment

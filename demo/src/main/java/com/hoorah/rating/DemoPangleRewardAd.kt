@@ -1,4 +1,4 @@
-package com.hupu.games
+package com.hoorah.rating
 
 import android.app.Activity
 import android.os.Bundle
@@ -13,22 +13,29 @@ import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
 import com.lamps.sdk.reward.RewardAdInfo
 import com.lamps.sdk.reward.RewardAdShowCallback
 
-internal class DemoPangleRewardAd : RewardVideoAd() {
+internal class DemoPangleRewardAd(
+    private val slotId: String = DEFAULT_SLOT_ID,
+) : RewardVideoAd() {
     private var rewardAd: TTRewardVideoAd? = null
+    private var loadGeneration = 0
 
     override fun loadAD(callback: RewardAdSdkLoadCallback) {
+        val generation = ++loadGeneration
+        rewardAd = null
         val slot = AdSlot.Builder()
-            .setCodeId("988596253")
+            .setCodeId(slotId)
             .setAdLoadType(TTAdLoadType.LOAD)
             .build()
         TTAdSdk.getAdManager().createAdNative(DemoApplication.instance).loadRewardVideoAd(
             slot,
             object : TTAdNative.RewardVideoAdListener {
                 override fun onError(code: Int, message: String?) {
+                    if (generation != loadGeneration) return
                     callback.onLoadFailed(code, message)
                 }
 
                 override fun onRewardVideoAdLoad(ad: TTRewardVideoAd?) {
+                    if (generation != loadGeneration) return
                     if (ad == null) {
                         callback.onLoadFailed(
                             RewardAdErrorCode.PROVIDER_ERROR,
@@ -93,6 +100,11 @@ internal class DemoPangleRewardAd : RewardVideoAd() {
     }
 
     override fun release() {
+        loadGeneration++
         rewardAd = null
+    }
+
+    companion object {
+        const val DEFAULT_SLOT_ID = "991428425"
     }
 }

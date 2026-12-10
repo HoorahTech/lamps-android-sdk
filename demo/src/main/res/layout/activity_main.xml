@@ -137,6 +137,14 @@
                 style="@style/DemoSectionTitle"
                 android:text="@string/section_more" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/openPangleRewardTestButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/pangle_reward_test" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

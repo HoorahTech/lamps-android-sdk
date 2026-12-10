@@ -1,4 +1,4 @@
-package com.hupu.games
+package com.hoorah.rating
 
 import android.content.Intent
 import android.os.Bundle
@@ -30,6 +30,10 @@ class MainActivity : ComponentActivity() {
 
         statusText = findViewById(R.id.sdkStatusText)
         SdkToolsBinder.bind(this, findViewById(R.id.openSdkToolsButton))
+
+        findViewById<Button>(R.id.openPangleRewardTestButton).setOnClickListener {
+            startActivity(Intent(this, PangleRewardTestActivity::class.java))
+        }
 
         findViewById<Button>(R.id.scanSchemaButton).setOnClickListener {
             scanLauncher.launch(scanOptions())

@@ -1,4 +1,4 @@
-package com.hupu.games
+package com.hoorah.rating
 
 import android.app.Activity
 import android.content.ActivityNotFoundException

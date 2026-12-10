@@ -22,4 +22,22 @@
     <string name="avatar_hint">头像</string>
     <string name="update_user">同步</string>
     <string name="clear_user">退出登录</string>
+    <string name="pangle_reward_test">穿山甲激励广告测试</string>
+    <string name="pangle_test_back">返回</string>
+    <string name="pangle_slot_hint">穿山甲激励广告位 ID</string>
+    <string name="pangle_slot_required">请输入广告位 ID</string>
+    <string name="pangle_load_ad">加载广告</string>
+    <string name="pangle_show_ad">展示广告</string>
+    <string name="pangle_idle">等待加载广告</string>
+    <string name="pangle_sdk_not_ready">穿山甲 SDK 尚未初始化，请等待 SDK 初始化完成后重试</string>
+    <string name="pangle_loading">正在加载广告位 %1$s</string>
+    <string name="pangle_loaded">加载成功，可以展示广告</string>
+    <string name="pangle_load_failed">加载失败，code=%1$d，message=%2$s</string>
+    <string name="pangle_showing">正在展示广告</string>
+    <string name="pangle_shown">广告已展示</string>
+    <string name="pangle_clicked">广告被点击</string>
+    <string name="pangle_rewarded">收到有效奖励回调</string>
+    <string name="pangle_closed">广告已关闭</string>
+    <string name="pangle_show_failed">展示失败，code=%1$d，message=%2$s</string>
+    <string name="pangle_request_error">广告调用异常，%1$s</string>
 </resources>

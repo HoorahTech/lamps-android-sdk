@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.hupu.games"
+    namespace = "com.hoorah.rating"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.hupu.games"
+        applicationId = "com.hoorah.rating"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -17,17 +17,17 @@ android {
 
     signingConfigs {
         register("release") {
-            storeFile = file("hupu_news.news")
+            storeFile = file("hoorah_news.keystore")
             storePassword = "cmhaha123"
-            keyAlias = "hupu_android"
+            keyAlias = "hoorah"
             keyPassword = "cmhaha123"
             enableV2Signing = true
             enableV1Signing = true
         }
         getByName("debug") {
-            storeFile = file("hupu_news.news")
+            storeFile = file("hoorah_news.keystore")
             storePassword = "cmhaha123"
-            keyAlias = "hupu_android"
+            keyAlias = "hoorah"
             keyPassword = "cmhaha123"
             enableV2Signing = true
             enableV1Signing = true
