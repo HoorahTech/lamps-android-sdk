@@ -4,6 +4,9 @@
     <string name="section_open">打开</string>
     <string name="section_more">更多</string>
     <string name="section_user">登录用户</string>
+    <string name="section_user_tags">用户标签测试</string>
+    <string name="user_tags_hint">用户标签，逗号分隔，如：体育,游戏</string>
+    <string name="update_user_tags">同步标签</string>
     <string name="navigate_game_center">打开游戏中心</string>
     <string name="night_mode_follow_global">跟随全局</string>
     <string name="night_mode_day">日间</string>
@@ -22,7 +25,7 @@
     <string name="avatar_hint">头像</string>
     <string name="update_user">同步</string>
     <string name="clear_user">退出登录</string>
-    <string name="pangle_reward_test">穿山甲激励广告测试</string>
+    <string name="pangle_reward_test">渠道自定义广告测试</string>
     <string name="pangle_test_back">返回</string>
     <string name="pangle_slot_hint">穿山甲激励广告位 ID</string>
     <string name="pangle_slot_required">请输入广告位 ID</string>

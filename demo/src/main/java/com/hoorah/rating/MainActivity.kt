@@ -13,6 +13,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.lamps.sdk.LampsSdk
 import com.lamps.sdk.LampsUser
 import com.lamps.sdk.config.GameCenterConfig
+import com.lamps.sdk.config.LampsConfig
 import com.lamps.sdk.config.NightMode
 
 class MainActivity : ComponentActivity() {
@@ -50,6 +51,27 @@ class MainActivity : ComponentActivity() {
 
         findViewById<Button>(R.id.getGameCenterFragmentButton).setOnClickListener {
             startActivity(Intent(this, DemoTabActivity::class.java))
+        }
+
+        findViewById<Button>(R.id.updateUserTagsButton).setOnClickListener {
+            val tags = textOf(R.id.userTagsInput)
+                .split(',', '，', ';', '；', ' ', '\n', '\t')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+            val accepted = LampsSdk.updateConfig(
+                LampsConfig.Builder()
+                    .setUserPortraits(tags)
+                    .build()
+            )
+            Toast.makeText(
+                this,
+                if (accepted) {
+                    if (tags.isEmpty()) "已清空用户标签" else "已同步用户标签：${tags.joinToString(",")}"
+                } else {
+                    "SDK 未初始化，未更新"
+                },
+                Toast.LENGTH_SHORT
+            ).show()
         }
 
         findViewById<Button>(R.id.updateUserButton).setOnClickListener {

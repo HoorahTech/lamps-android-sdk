@@ -22,11 +22,18 @@ class GamePageAbility : LampsAbility {
         callbackId: String?,
         callback: LampsNativeCallback
     ) {
-        if (methodName == METHOD_ACTION_BAR) {
-            setActionBarVisible(webView, params, callbackId, callback)
-            return
+        when (methodName) {
+            METHOD_OPEN -> openGamePage(webView, params, callbackId, callback)
+            METHOD_ACTION_BAR -> setActionBarVisible(webView, params, callbackId, callback)
         }
+    }
 
+    private fun openGamePage(
+        webView: LampsWebView,
+        params: JSONObject,
+        callbackId: String?,
+        callback: LampsNativeCallback
+    ) {
         val url = params.optString("url").trim()
         val options = GamePageOptions(
             gameId = gameIdOf(url),
