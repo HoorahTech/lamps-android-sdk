@@ -21,8 +21,12 @@ internal class GameActionBarGuide private constructor(
         if (width == 0) return
         val gap = dp(8)
         val edge = dp(8).toFloat()
-        bubble.x = (bar.x + bar.width - width).coerceAtLeast(edge)
-        bubble.y = bar.y + bar.height + gap
+        val barWidth = bar.resolvedWidth()
+        val barHeight = bar.height.takeIf { it > 0 }
+            ?: bar.layoutParams?.height?.takeIf { it > 0 }
+            ?: 0
+        bubble.x = (bar.x + barWidth - width).coerceAtLeast(edge)
+        bubble.y = bar.y + barHeight + gap
     }
 
     fun dismiss(resumeCollapse: Boolean, removeBubble: Boolean = true) {

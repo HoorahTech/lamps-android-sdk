@@ -75,11 +75,26 @@ internal class GameWebViewActionBar @JvmOverloads constructor(
     }
 
     internal fun setBarVisible(visible: Boolean) {
-        visibility = if (visible) View.VISIBLE else View.GONE
         if (visible) {
-            firstRunGuide = GameActionBarGuide.tryShow(this)
-            if (firstRunGuide == null) scheduleCollapse()
+            // 布局默认 Gravity.START 在左上角；必须先落到右上角再 VISIBLE，否则会闪一帧
+            ensureInitialPosition()
+            if (isInitiallyPositioned) {
+                visibility = View.VISIBLE
+                post {
+                    if (!isAttachedToWindow || visibility != View.VISIBLE) return@post
+                    showFirstRunGuideIfNeeded()
+                }
+            } else {
+                visibility = View.INVISIBLE
+                post {
+                    if (!isAttachedToWindow) return@post
+                    ensureInitialPosition()
+                    visibility = View.VISIBLE
+                    showFirstRunGuideIfNeeded()
+                }
+            }
         } else {
+            visibility = View.GONE
             firstRunGuide?.dismiss(resumeCollapse = false)
             firstRunGuide = null
             cancelCollapse()
@@ -104,14 +119,12 @@ internal class GameWebViewActionBar @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         requestApplyInsets()
-        post {
-            if (!isInitiallyPositioned) {
-                placeAtTopRight()
-                isInitiallyPositioned = true
-            }
-            if (visibility == View.VISIBLE) {
-                firstRunGuide = GameActionBarGuide.tryShow(this)
-                if (firstRunGuide == null) scheduleCollapse()
+        // 默认 GONE，定位交给 setBarVisible；若已可见则同步落点，避免左上角闪帧
+        if (visibility == View.VISIBLE) {
+            ensureInitialPosition()
+            post {
+                if (!isAttachedToWindow || visibility != View.VISIBLE) return@post
+                showFirstRunGuideIfNeeded()
             }
         }
     }
@@ -364,10 +377,34 @@ internal class GameWebViewActionBar @JvmOverloads constructor(
         }
     }
 
+    private fun showFirstRunGuideIfNeeded() {
+        if (firstRunGuide != null) {
+            firstRunGuide?.followAnchor()
+            return
+        }
+        firstRunGuide = GameActionBarGuide.tryShow(this)
+        if (firstRunGuide == null) scheduleCollapse()
+    }
+
+    private fun ensureInitialPosition() {
+        if (isInitiallyPositioned) return
+        val container = parent as? View ?: return
+        if (container.width <= 0) return
+        placeAtTopRight()
+        isInitiallyPositioned = true
+    }
+
     private fun placeAtTopRight() {
         val container = parent as? View ?: return
-        x = (container.width - width - dp(EDGE_MARGIN_DP)).coerceAtLeast(0).toFloat()
+        val barWidth = resolvedWidth()
+        x = (container.width - barWidth - dp(EDGE_MARGIN_DP)).coerceAtLeast(0).toFloat()
         y = clampToVerticalSafeArea(container, dp(VERTICAL_SAFE_MARGIN_DP).toFloat())
+    }
+
+    internal fun resolvedWidth(): Int {
+        return width.takeIf { it > 0 }
+            ?: layoutParams?.width?.takeIf { it > 0 }
+            ?: dp(EXPANDED_WIDTH_DP)
     }
 
     private fun moveTo(targetX: Float, targetY: Float) {
