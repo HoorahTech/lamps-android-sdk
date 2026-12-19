@@ -1,1 +1,2 @@
 -keep class com.lamps.sdk.custom.CustomProvider { *; }
+-keep class com.lamps.sdk.custom.CustomRewardSdkProvider { *; }

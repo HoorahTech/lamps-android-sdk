@@ -16,6 +16,10 @@
 -keep class com.lamps.sdk.webview.GameCenterPageOptions { public *; }
 -keep class com.lamps.sdk.webview.GamePageOptions { public *; }
 -keep class com.lamps.sdk.provider.LampsProvider { *; }
+# Channel implementations are registered by javaClass. R8 may otherwise merge
+# similarly shaped providers, and the later register would drop the earlier one.
+-keep interface com.lamps.sdk.data.sdk.provider.ISdkProvider { *; }
+-keep class * implements com.lamps.sdk.data.sdk.provider.ISdkProvider { *; }
 -keep class com.lamps.sdk.data.sdk.provider.ISdkProvider$* { *; }
 -keep class com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback$* { *; }
 -keep class com.lamps.sdk.reward.RewardAdShowCallback$* { *; }

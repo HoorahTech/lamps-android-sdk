@@ -13,6 +13,7 @@
 -keep class com.lamps.sdk.webview.GameCenterPageOptions { public *; }
 -keep class com.lamps.sdk.webview.GamePageOptions { public *; }
 -keep class com.lamps.sdk.provider.LampsProvider { *; }
+-keep class * implements com.lamps.sdk.data.sdk.provider.ISdkProvider { *; }
 -keep class com.lamps.sdk.data.sdk.provider.ISdkProvider$* { *; }
 -keep class com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback$* { *; }
 -keep class com.lamps.sdk.reward.RewardAdShowCallback$* { *; }
