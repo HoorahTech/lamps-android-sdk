@@ -24,6 +24,7 @@ internal object WxPayPayChannel : PayChannel {
 
         val session = WxPaySession.begin(payReq.appId, payReq.prepayId)
             ?: return WxPaySession.errorResult("已有进行中的微信支付")
+        val returnGuard = WxPayReturnGuard(activity, session)
         return try {
             if (Thread.currentThread().isInterrupted ||
                 activity.isFinishing ||
@@ -35,6 +36,7 @@ internal object WxPayPayChannel : PayChannel {
                 )
                 return WxPaySession.await(session)
             }
+            returnGuard.start()
             val launchError = sendPayReq(activity, payReq, session)
             if (launchError != null) {
                 WxPaySession.complete(session, launchError)
@@ -61,6 +63,8 @@ internal object WxPayPayChannel : PayChannel {
                     WxPaySession.errorResult("微信支付失败")
                 )
             }
+        } finally {
+            returnGuard.stop()
         }
     }
 

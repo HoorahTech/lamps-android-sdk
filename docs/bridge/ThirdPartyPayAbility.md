@@ -78,7 +78,7 @@ H5 先看 `status`。需要排查原因时再看 `detail.code` 和 `detail.msg`�
 | status | 含义 |
 |---|---|
 | `success` | 渠道返回支付成功 |
-| `cancel` | 用户中途取消 |
+| `cancel` | 用户中途取消。微信双开选择框点取消后，也会按这个状态返回 |
 | `fail` | 支付失败。包括渠道明确失败、支付宝 `8000` / `6004` 这类非成功非取消结果、微信超时，以及参数错误、渠道未接入、拉起失败。渠道已返回时 `detail.code` 有值，调用失败时 `detail.code` 为空字符串 |
 
 ### 支付宝成功
@@ -210,11 +210,11 @@ H5 先看 `status`。需要排查原因时再看 `detail.code` 和 `detail.msg`�
 | detail.code | status | 含义 |
 |---|---|---|
 | `0` | `success` | 支付成功 |
-| `-2` | `cancel` | 用户中途取消 |
+| `-2` | `cancel` | 用户中途取消。微信双开选择框点取消、页面回到前台后仍无微信回调时，也按这个结果返回 |
 | `-1` | `fail` | 支付失败，说明看 `detail.msg` |
 | 其它 | `fail` | 其它支付错误 |
 
-客户端结果仅作前端交互，最终以服务端支付结果为准。`success` 后应向业务服务端查单。支付宝 `8000` / `6004` 当前按 `fail` 回给 H5，是否到账仍以服务端为准。
+客户端结果仅作前端交互，最终以服务端支付结果为准。`success` 后应向业务服务端查单。支付宝 `8000` / `6004` 当前按 `fail` 回给 H5，是否到账仍以服务端为准。微信双开时，系统选择框取消不会走 `WXPayEntryActivity`；客户端会在页面回到前台且短时间内仍无回调时，按 `cancel` / `-2` 收口，避免下一笔支付一直唤不起来。
 
 ## 宿主接入微信
 
@@ -278,4 +278,4 @@ class WXPayEntryActivity : Activity(), IWXAPIEventHandler {
 
 只使用 Lamps 支付、没有宿主自身微信支付时，可以在调用 `LampsWxPay.handleIntent` 后直接 `finish()`。`handleIntent` 不会关闭宿主页面。
 
-微信开放平台登记的应用包名、签名必须和宿主一致。只拷贝 AAR、不走 POM 时，宿主仍需自行依赖官方微信 Open SDK。
+微信开放平台登记的应用包名、签名必须和宿主一致。只拷贝 AAR、不走 POM 时，宿主仍需自行依赖官方微信 Open SDK。混淆规则由 `wxpay` 的 consumer rules 自动带给宿主，包括微信 Open SDK、回调 handler，以及 `{applicationId}.wxapi` 包。接入方不用再单独加微信支付混淆规则。

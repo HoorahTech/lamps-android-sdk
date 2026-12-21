@@ -366,7 +366,7 @@ LampsSdk.navigateToGame(this, gameId, gameConfig)
 
 ## 混淆与发布
 
-SDK内部已经实现并管理好混淆规则，接入方无需关心
+SDK内部已经实现并管理好混淆规则，接入方无需关心。接入 `wxpay` 后，微信 Open SDK 和宿主 `{applicationId}.wxapi` 回调页也会随模块规则保留。
 
 ## 调试工具
 

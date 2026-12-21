@@ -71,6 +71,10 @@ internal object WxPaySession {
         return result
     }
 
+    fun cancelResult(): JSONObject {
+        return PayBridgeResult.fromWxpay(-2, "")
+    }
+
     fun errorResult(msg: String): JSONObject {
         return PayBridgeResult.error(PayChannel.WXPAY, msg)
     }
