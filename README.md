@@ -47,7 +47,7 @@ dependencies {
 }
 ```
 
-支付走 H5 Bridge `lamps.thirdPartyPay.order`。只引入对应模块即可，初始化不用加支付开关。微信模块会用 activity-alias 合并 `{applicationId}.wxapi.WXPayEntryActivity`，详见 [docs/bridge/ThirdPartyPayAbility.md](docs/bridge/ThirdPartyPayAbility.md)。
+支付走 H5 Bridge `lamps.thirdPartyPay.order`。只引入对应模块即可，初始化不用加支付开关。接入微信时，宿主必须自己提供 `{applicationId}.wxapi.WXPayEntryActivity`，并在回调里调用 `LampsWxPay.handleIntent`，详见 [docs/bridge/ThirdPartyPayAbility.md](docs/bridge/ThirdPartyPayAbility.md)。
 
 
 AAR、POM、sources/Javadoc 和签名文件发布到 Maven Central：
@@ -144,7 +144,7 @@ Provider 无参创建广告实例，宿主通过自身配置选择实际广告�
 - `showAD(activity, callback)` 展示广告，并转发 `onAdShown`、`onAdClicked`、`onAdRewarded`、`onAdClosed`、`onAdShowFailed`。`onAdRewarded` 在宿主确认奖励有效时触发。
 - `release()` 释放广告资源、回调和待执行任务。SDK 在竞价落败、展示关闭或失败，以及页面销毁时调用。
 
-宿主加载超时为 1.5 秒，与内置渠道一致。SDK 负责切回主线程处理回调，过滤重复的加载、曝光、奖励和终结回调。宿主负责提前准备其广告能力，其他渠道继续使用现有初始化配置。
+宿主加载超时与内置渠道一致：config 接口下发 `adTimeoutTime`（秒），缺失或非法时默认 2 秒。SDK 负责切回主线程处理回调，过滤重复的加载、曝光、奖励和终结回调。宿主负责提前准备其广告能力，其他渠道继续使用现有初始化配置。
 
 Lamps 生成本轮 `requestId`，解析 `forwardSource`，并使用接口下发的广告位 ID 和渠道名上报监测。各候选加载产生 RM，最终胜出产生 WM，展示、点击、奖励分别产生 PM、CM、DM。游戏请求、曝光、点击和价格累计走现有流程。
 

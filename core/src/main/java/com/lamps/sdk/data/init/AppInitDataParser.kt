@@ -26,6 +26,7 @@ internal object AppInitDataParser {
                 gameCenterPage = data.optString("gameCenterPage", ""),
                 gamePlayPageTemplate = data.optString("gamePlayPageTemplate", ""),
                 autoReloadTime = parseAutoReloadTime(data),
+                adTimeoutTime = parseAdTimeoutTime(data),
                 cid = data.optString("cid").trim()
             )
             Result.success(appInitData)
@@ -89,6 +90,16 @@ internal object AppInitDataParser {
             is String -> value.trim().toLongOrNull()
             else -> null
         }
+    }
+
+    private fun parseAdTimeoutTime(data: JSONObject): Double? {
+        if (!data.has("adTimeoutTime") || data.isNull("adTimeoutTime")) return null
+        val seconds = when (val value = data.opt("adTimeoutTime")) {
+            is Number -> value.toDouble()
+            is String -> value.trim().toDoubleOrNull()
+            else -> null
+        } ?: return null
+        return seconds.takeIf { it.isFinite() }
     }
 
     private fun parsePrice(item: JSONObject): Double {

@@ -8,6 +8,7 @@ import com.bytedance.sdk.openadsdk.AdSlot
 import com.bytedance.sdk.openadsdk.TTAdLoadType
 import com.bytedance.sdk.openadsdk.TTAdSdk
 import com.bytedance.sdk.openadsdk.TTRewardVideoAd as PangleRewardVideoAd
+import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
@@ -124,7 +125,7 @@ internal class TTRewardVideoAd(
     }
 
     private fun loadRewardVideo(adm: String?) {
-        mainHandler.postDelayed(timeout, LOAD_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, SdkConfig.rewardAdLoadTimeoutMs())
         val adSlot = buildAdSlot(adm)
         TTAdSdk.getAdManager()
             .createAdNative(activity)
@@ -225,9 +226,5 @@ internal class TTRewardVideoAd(
         action()
         loadCallback = null
         return true
-    }
-
-    private companion object {
-        const val LOAD_TIMEOUT_MS = 1_500L
     }
 }

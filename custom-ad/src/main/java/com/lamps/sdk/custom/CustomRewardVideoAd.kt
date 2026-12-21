@@ -3,6 +3,7 @@ package com.lamps.sdk.custom
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
@@ -42,7 +43,7 @@ internal class CustomRewardVideoAd(private val sourceAd: RewardVideoAd) : Reward
         }
         loadStarted = true
         loadCallback = callback
-        mainHandler.postDelayed(timeout, LOAD_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, SdkConfig.rewardAdLoadTimeoutMs())
         runCatching {
             sourceAd.loadAD(object : RewardAdSdkLoadCallback {
                 override fun onLoadSuccess(ad: RewardVideoAd) {
@@ -176,9 +177,5 @@ internal class CustomRewardVideoAd(private val sourceAd: RewardVideoAd) : Reward
 
     private fun releaseUnexpectedAd(ad: RewardVideoAd) {
         if (ad !== sourceAd && ad !== loadedAd) runCatching { ad.release() }
-    }
-
-    private companion object {
-        const val LOAD_TIMEOUT_MS = 1_500L
     }
 }

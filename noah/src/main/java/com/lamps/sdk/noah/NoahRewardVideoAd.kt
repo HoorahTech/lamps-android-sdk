@@ -3,6 +3,7 @@ package com.lamps.sdk.noah
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
@@ -65,7 +66,7 @@ internal class NoahRewardVideoAd(
         showCallback = null
         rewardAd = null
         loadFinished.set(false)
-        mainHandler.postDelayed(timeout, LOAD_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, SdkConfig.rewardAdLoadTimeoutMs())
         RewardedVideoAd.getAd(
             activity,
             slotId,
@@ -166,9 +167,5 @@ internal class NoahRewardVideoAd(
         action()
         loadCallback = null
         return true
-    }
-
-    private companion object {
-        const val LOAD_TIMEOUT_MS = 1_500L
     }
 }

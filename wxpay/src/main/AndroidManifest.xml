@@ -9,20 +9,5 @@
             android:name=".WxPayProvider"
             android:authorities="${applicationId}.lamps.wxpay"
             android:exported="false" />
-
-        <activity
-            android:name=".LampsWxPayEntryActivity"
-            android:excludeFromRecents="true"
-            android:exported="false"
-            android:launchMode="singleTask"
-            android:taskAffinity="${applicationId}"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-        <activity-alias
-            android:name="${applicationId}.wxapi.WXPayEntryActivity"
-            android:exported="true"
-            android:launchMode="singleTask"
-            android:targetActivity=".LampsWxPayEntryActivity"
-            android:taskAffinity="${applicationId}"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

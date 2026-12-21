@@ -3,6 +3,7 @@ package com.lamps.sdk.ylh
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
@@ -128,7 +129,7 @@ internal class YLHRewardVideoAd(
         showCallback = null
         loaded.set(false)
         loadFinished.set(false)
-        mainHandler.postDelayed(timeout, LOAD_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, SdkConfig.rewardAdLoadTimeoutMs())
         rewardAd.loadAD()
     }
 
@@ -162,9 +163,5 @@ internal class YLHRewardVideoAd(
         action()
         loadCallback = null
         return true
-    }
-
-    private companion object {
-        const val LOAD_TIMEOUT_MS = 1_500L
     }
 }

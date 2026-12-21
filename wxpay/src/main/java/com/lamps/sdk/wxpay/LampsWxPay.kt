@@ -10,8 +10,8 @@ import com.tencent.mm.opensdk.openapi.IWXAPIEventHandler
 import com.tencent.mm.opensdk.openapi.WXAPIFactory
 
 /**
- * Hosts that already have `{applicationId}.wxapi.WXPayEntryActivity` should keep that class
- * and forward WeChat callbacks here from onCreate / onNewIntent.
+ * Hosts must provide `{applicationId}.wxapi.WXPayEntryActivity` and forward
+ * WeChat callbacks here from onCreate / onNewIntent.
  */
 object LampsWxPay {
     @JvmStatic

@@ -9,13 +9,15 @@ internal class AppInitResponse(
     val gameCenterPage: String = "",
     val gamePlayPageTemplate: String = "",
     val autoReloadTime: Long? = null,
+    val adTimeoutTime: Double? = null,
     val cid: String = ""
 ) {
     override fun toString(): String {
         return "AppInitResponse(cid=$cid, clientIp=$clientIp, " +
             "channelList=$channelList, rewardAdSlots=$rewardAdSlots, " +
             "monitorLinks=$monitorLinks, gameCenterPage=$gameCenterPage, " +
-            "gamePlayPageTemplate=$gamePlayPageTemplate, autoReloadTime=$autoReloadTime)"
+            "gamePlayPageTemplate=$gamePlayPageTemplate, autoReloadTime=$autoReloadTime, " +
+            "adTimeoutTime=$adTimeoutTime)"
     }
 }
 

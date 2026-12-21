@@ -64,11 +64,27 @@ class SdkConfig(
             instance = config
         }
 
+        /**
+         * 激励视频加载超时，单位毫秒。
+         * config 下发的 `adTimeoutTime` 为秒；缺失、非法或小于等于 0 时默认 2 秒。
+         */
+        @JvmStatic
+        fun rewardAdLoadTimeoutMs(): Long {
+            val seconds = current?.appInitData?.adTimeoutTime
+            if (seconds == null || seconds <= 0.0 || !seconds.isFinite()) {
+                return DEFAULT_REWARD_AD_LOAD_TIMEOUT_MS
+            }
+            val timeoutMs = (seconds * 1000.0).toLong()
+            return if (timeoutMs > 0L) timeoutMs else DEFAULT_REWARD_AD_LOAD_TIMEOUT_MS
+        }
+
         /** 仅更新 userPortraits，不重拉 config。 */
         internal fun updateUserPortraits(portraits: List<String>): Boolean {
             val current = instance ?: return false
             current.userPortraits = ArrayList(portraits)
             return true
         }
+
+        const val DEFAULT_REWARD_AD_LOAD_TIMEOUT_MS = 2_000L
     }
 }

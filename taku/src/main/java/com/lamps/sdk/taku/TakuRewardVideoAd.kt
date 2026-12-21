@@ -7,6 +7,7 @@ import com.anythink.core.api.ATAdConst
 import com.anythink.core.api.ATAdInfo
 import com.anythink.core.api.AdError
 import com.anythink.rewardvideo.api.ATRewardVideoAd
+import com.lamps.sdk.config.SdkConfig
 import com.lamps.sdk.data.sdk.channel.RewardAdSdkLoadCallback
 import com.lamps.sdk.data.sdk.channel.RewardVideoAd
 import com.lamps.sdk.data.sdk.reward.RewardAdErrorCode
@@ -135,7 +136,7 @@ internal class TakuRewardVideoAd(
         loadCallback = callback
         showCallback = null
         loadFinished.set(false)
-        mainHandler.postDelayed(timeout, LOAD_TIMEOUT_MS)
+        mainHandler.postDelayed(timeout, SdkConfig.rewardAdLoadTimeoutMs())
         rewardAd.load()
     }
 
@@ -197,10 +198,5 @@ internal class TakuRewardVideoAd(
                 "ecpmFen=${adInfo.getEcpm(ATAdConst.CURRENCY.RMB_CENT)}, " +
                 "placement=${adInfo.networkPlacementId.orEmpty()}"
         )
-    }
-
-    private companion object {
-        // 与其他渠道保持一致：一轮竞价内所有渠道必须在同一时间窗内给出结果。
-        const val LOAD_TIMEOUT_MS = 1_500L
     }
 }

@@ -3,7 +3,7 @@
 第三方支付。对齐虎扑 `hupu.thirdPartyPay.order`：支付宝走 `alipay` 渠道，微信走 `wxpay` 渠道。宿主按需依赖可选模块：
 
 - `alipay`：传递官方支付宝 SDK，直接调用 `PayTask.payV2` 拉起收银台。
-- `wxpay`：传递官方微信 Open SDK，调用 `IWXAPI.sendReq` 拉起微信支付。模块用 activity-alias 把 `${applicationId}.wxapi.WXPayEntryActivity` 转到 SDK 内的回调页。
+- `wxpay`：传递官方微信 Open SDK，调用 `IWXAPI.sendReq` 拉起微信支付。宿主必须自己提供 `{applicationId}.wxapi.WXPayEntryActivity`，并在回调里调用 `LampsWxPay.handleIntent`。
 
 未依赖对应模块时没有该渠道能力。任一支付模块接入后，`lamps.common.bridgeReady` 的 `supportedBridges` 才会包含本方法，`payChannels` 会列出已接入的 `alipay` / `wxpay`。
 
@@ -153,7 +153,7 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 | `微信支付参数不完整` | 微信 `appid`、`partnerid`、`prepayid`、`noncestr`、`timestamp`、`sign` 有缺失 |
 | `未安装微信` | 设备未安装微信 |
 | `微信版本过低` | 当前微信不支持支付 |
-| `未配置微信支付回调页` | 合并后的 Manifest 里没有 `{applicationId}.wxapi.WXPayEntryActivity` |
+| `未配置微信支付回调页` | 宿主 Manifest 里没有 `{applicationId}.wxapi.WXPayEntryActivity` |
 | `已有进行中的微信支付` | 上一笔微信支付还没结束，本次请求被拒绝 |
 | `微信支付超时` | 拉起微信后 10 分钟内没有收到支付回调 |
 | `当前页面不可用` | 找不到可用 Activity，或页面已结束 |
@@ -182,32 +182,37 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 
 ## 宿主接入微信
 
-依赖 `wxpay` 即可。模块按 Ping++ 的方式声明回调页，并用 activity-alias 暴露给微信：
+依赖 `wxpay` 后，宿主必须自己声明 `{applicationId}.wxapi.WXPayEntryActivity`。模块不再提供回调页，也不再合并 activity-alias。没有这个 Activity 时，支付会返回 `未配置微信支付回调页`。
 
 ```xml
 <activity
-    android:name="com.lamps.sdk.wxpay.LampsWxPayEntryActivity"
-    android:exported="false"
+    android:name=".wxapi.WXPayEntryActivity"
+    android:exported="true"
     android:launchMode="singleTask"
     android:theme="@android:style/Theme.Translucent.NoTitleBar" />
-<activity-alias
-    android:name="${applicationId}.wxapi.WXPayEntryActivity"
-    android:exported="true"
-    android:targetActivity="com.lamps.sdk.wxpay.LampsWxPayEntryActivity" />
 ```
 
-宿主不用再写 `{applicationId}.wxapi.WXPayEntryActivity`。
+在该 Activity 的 `onCreate` / `onNewIntent` 里调用 `LampsWxPay.handleIntent`，处理完后关闭页面：
 
-如果宿主已经有自己的同名回调页，Manifest 会冲突。这时去掉模块别名，保留原 Activity，并在 `onCreate` / `onNewIntent` 里调用 `LampsWxPay.handleIntent`：
+```kotlin
+class WXPayEntryActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        handleWxIntent(intent)
+    }
 
-```xml
-<manifest xmlns:tools="http://schemas.android.com/tools">
-    <application>
-        <activity-alias
-            android:name="${applicationId}.wxapi.WXPayEntryActivity"
-            tools:node="remove" />
-    </application>
-</manifest>
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleWxIntent(intent)
+    }
+
+    private fun handleWxIntent(intent: Intent?) {
+        LampsWxPay.handleIntent(this, intent)
+        // 宿主自己的微信支付回调也在这里处理
+        finish()
+    }
+}
 ```
 
 微信开放平台登记的应用包名、签名必须和宿主一致。只拷贝 AAR、不走 POM 时，宿主仍需自行依赖官方微信 Open SDK。
