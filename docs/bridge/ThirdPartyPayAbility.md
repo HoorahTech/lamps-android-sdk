@@ -1,21 +1,29 @@
 # ThirdPartyPayAbility
 
-第三方支付。当前只支持支付宝，对齐虎扑 `hupu.thirdPartyPay.order` 的 alipay 渠道。宿主需要依赖可选模块 `alipay`，该模块会传递官方支付宝 SDK，并直接调用 `PayTask.payV2` 拉起收银台。未依赖该模块时没有支付宝能力。
+第三方支付。对齐虎扑 `hupu.thirdPartyPay.order`：支付宝走 `alipay` 渠道，微信走 `wxpay` 渠道。宿主按需依赖可选模块：
+
+- `alipay`：传递官方支付宝 SDK，直接调用 `PayTask.payV2` 拉起收银台。
+- `wxpay`：传递官方微信 Open SDK，调用 `IWXAPI.sendReq` 拉起微信支付。模块用 activity-alias 把 `${applicationId}.wxapi.WXPayEntryActivity` 转到 SDK 内的回调页。
+
+未依赖对应模块时没有该渠道能力。任一支付模块接入后，`lamps.common.bridgeReady` 的 `supportedBridges` 才会包含本方法，`payChannels` 会列出已接入的 `alipay` / `wxpay`。
 
 ## Method
 
 `lamps.thirdPartyPay.order`
 
-H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 完成支付，结果通过本次调用的回调返回。
+H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支付，结果通过本次调用的回调返回。
 
-调用前先看 `lamps.common.bridgeReady` 的 `supportedBridges`：宿主依赖 `alipay` 模块时才包含本方法名，否则为空数组。列表里没有本方法时不要调用。
+调用前先看 `lamps.common.bridgeReady`：`supportedBridges` 没有 `lamps.thirdPartyPay.order` 时不要调用；有该方法时，再用 `payChannels` 判断本次 `channel` 是否可用。`payChannels` 不含某个渠道时，不要展示或调用该渠道。
 
 ### 入参 `data`
 
 | 字段 | 类型 | 必填 | 说明 |
 |---|---|---|---|
-| `channel` | string | 是 | 支付渠道，当前仅支持 `alipay`（不区分大小写，两端空白会被去除） |
-| `orderInfo` | string | 是 | 支付宝订单串（服务端签名后的 orderInfo），两端空白会被去除 |
+| `channel` | string | 是 | 支付渠道：`alipay` 或 `wxpay`（不区分大小写，两端空白会被去除） |
+| `orderInfo` | string | 支付宝必填 | 支付宝订单串（服务端签名后的 orderInfo），两端空白会被去除 |
+| `backInfo` | object / string | 微信必填 | 微信预支付参数。对象字段对齐虎扑：`appid`、`partnerid`、`prepayid`、`package`、`noncestr`、`timestamp`、`sign`。也接受同义驼峰字段。值为 JSON 字符串时会再解析一次。未传 `backInfo` 时，若 `orderInfo` 是 JSON 对象字符串也可 |
+
+支付宝：
 
 ```JSON
 {
@@ -24,11 +32,34 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
 }
 ```
 
+微信：
+
+```JSON
+{
+  "channel": "wxpay",
+  "backInfo": {
+    "appid": "wx123",
+    "partnerid": "1900000109",
+    "prepayid": "wx201410272009395522657a690389285100",
+    "package": "Sign=WXPay",
+    "noncestr": "5K8264ILTKCH16CQ2502SI8ZNMTM67VS",
+    "timestamp": "1414561699",
+    "sign": "C380BEC2BFD727A4B6845133519F3AD6"
+  }
+}
+```
+
 ## 返回值
 
-通过 invoke 回调（`callbackSig`）返回。`resultStatus` 为 `9000` 时 `msg` 为 `success`，`6001` 为 `cancel`，其它状态为 `fail`。这三种都会带完整结果体。
+通过 invoke 回调（`callbackSig`）返回。
 
-成功：
+支付宝：`resultStatus` 为 `9000` 时 `msg` 为 `success`，`6001` 为 `cancel`，其它状态为 `fail`。
+
+微信：`resultStatus` 为微信 `errCode`。`0` 时 `msg` 为 `success`，`-2` 为 `cancel`，其它为 `fail`。`result` 为微信 `errStr`。
+
+这三种都会带完整结果体。
+
+支付宝成功：
 
 ```JSON
 {
@@ -40,7 +71,7 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
 }
 ```
 
-用户取消：
+支付宝用户取消：
 
 ```JSON
 {
@@ -52,7 +83,7 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
 }
 ```
 
-支付失败：
+支付宝支付失败：
 
 ```JSON
 {
@@ -61,6 +92,42 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
   "resultStatus": "4000",
   "result": "",
   "memo": "支付宝原始返回的 memo"
+}
+```
+
+微信成功：
+
+```JSON
+{
+  "msg": "success",
+  "channel": "wxpay",
+  "resultStatus": "0",
+  "result": "",
+  "memo": ""
+}
+```
+
+微信用户取消：
+
+```JSON
+{
+  "msg": "cancel",
+  "channel": "wxpay",
+  "resultStatus": "-2",
+  "result": "",
+  "memo": ""
+}
+```
+
+微信支付失败：
+
+```JSON
+{
+  "msg": "fail",
+  "channel": "wxpay",
+  "resultStatus": "-1",
+  "result": "微信原始返回的 errStr",
+  "memo": ""
 }
 ```
 
@@ -76,18 +143,26 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
 
 | msg | 含义 |
 |---|---|
-| `success` | 支付成功（`resultStatus` 为 `9000`） |
-| `cancel` | 用户中途取消（`resultStatus` 为 `6001`） |
-| `fail` | 支付失败（其它 `resultStatus`），具体原因看 `resultStatus` / `result` / `memo` |
+| `success` | 支付成功。支付宝 `resultStatus` 为 `9000`，微信为 `0` |
+| `cancel` | 用户中途取消。支付宝 `resultStatus` 为 `6001`，微信为 `-2` |
+| `fail` | 支付失败，具体原因看对应渠道的 `resultStatus` / `result` / `memo` |
 | `缺少 channel` | `data` 未传 `channel` 或为空白 |
-| `暂不支持该支付渠道: {channel}` | 没有对应渠道模块，或 `channel` 不是已注册渠道。未依赖 `alipay` 时，`alipay` 也会落在这里 |
-| `orderInfo 为空` | `orderInfo` 未传或为空白 |
+| `暂不支持该支付渠道: {channel}` | 没有对应渠道模块，或 `channel` 不是已注册渠道。未依赖 `alipay` 时，`alipay` 也会落在这里；未依赖 `wxpay` 时，`wxpay` 同理 |
+| `orderInfo 为空` | 支付宝 `orderInfo` 未传或为空白 |
+| `backInfo 为空` | 微信未传可用的 `backInfo` / JSON `orderInfo` |
+| `微信支付参数不完整` | 微信 `appid`、`partnerid`、`prepayid`、`noncestr`、`timestamp`、`sign` 有缺失 |
+| `未安装微信` | 设备未安装微信 |
+| `微信版本过低` | 当前微信不支持支付 |
+| `未配置微信支付回调页` | 合并后的 Manifest 里没有 `{applicationId}.wxapi.WXPayEntryActivity` |
+| `已有进行中的微信支付` | 上一笔微信支付还没结束，本次请求被拒绝 |
+| `微信支付超时` | 拉起微信后 10 分钟内没有收到支付回调 |
 | `当前页面不可用` | 找不到可用 Activity，或页面已结束 |
 | `支付宝支付失败` | 已接入支付宝，但 `PayTask.payV2` 抛错 |
+| `微信支付失败` | 已接入微信，但注册、拉起或回调处理抛错 / `sendReq` 失败 |
 | `支付失败` | 支付任务被拒绝，或渠道实现抛出未捕获异常 |
 | `unsupported method: {method}` | `method` 与 `lamps.thirdPartyPay.order` 不匹配 |
 
-### `resultStatus` 说明
+### 支付宝 `resultStatus` 说明
 
 | resultStatus | 含义 |
 |---|---|
@@ -95,4 +170,44 @@ H5 传入服务端签名后的支付宝订单串，客户端拉起支付宝 App 
 | `6001` | 用户中途取消 |
 | 其它 | 支付失败，具体原因见支付宝原始返回的 `result` / `memo` |
 
-支付成功与否请以本次回调的 `resultStatus` 为准。客户端结果仅作前端交互，最终以服务端支付结果为准。
+### 微信 `resultStatus` 说明
+
+| resultStatus | 含义 |
+|---|---|
+| `0` | 支付成功 |
+| `-2` | 用户中途取消 |
+| 其它 | 支付失败，具体原因见微信原始返回的 `result`（`errStr`） |
+
+支付成功与否请以本次回调的 `msg` / `resultStatus` 为准。客户端结果仅作前端交互，最终以服务端支付结果为准。
+
+## 宿主接入微信
+
+依赖 `wxpay` 即可。模块按 Ping++ 的方式声明回调页，并用 activity-alias 暴露给微信：
+
+```xml
+<activity
+    android:name="com.lamps.sdk.wxpay.LampsWxPayEntryActivity"
+    android:exported="false"
+    android:launchMode="singleTask"
+    android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+<activity-alias
+    android:name="${applicationId}.wxapi.WXPayEntryActivity"
+    android:exported="true"
+    android:targetActivity="com.lamps.sdk.wxpay.LampsWxPayEntryActivity" />
+```
+
+宿主不用再写 `{applicationId}.wxapi.WXPayEntryActivity`。
+
+如果宿主已经有自己的同名回调页，Manifest 会冲突。这时去掉模块别名，保留原 Activity，并在 `onCreate` / `onNewIntent` 里调用 `LampsWxPay.handleIntent`：
+
+```xml
+<manifest xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <activity-alias
+            android:name="${applicationId}.wxapi.WXPayEntryActivity"
+            tools:node="remove" />
+    </application>
+</manifest>
+```
+
+微信开放平台登记的应用包名、签名必须和宿主一致。只拷贝 AAR、不走 POM 时，宿主仍需自行依赖官方微信 Open SDK。

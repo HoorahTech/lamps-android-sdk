@@ -75,6 +75,7 @@ dependencies {
         implementation(project(":taku"))
         implementation(project(":custom-ad"))
         implementation(project(":alipay"))
+        implementation(project(":wxpay"))
         debugImplementation(project(":sdk-tools"))
     } else {
         implementation("io.github.hoorahtech:pangle:$lampsVersion")
@@ -83,6 +84,7 @@ dependencies {
         implementation("io.github.hoorahtech:taku:$lampsVersion")
         implementation("io.github.hoorahtech:custom-ad:$lampsVersion")
         implementation("io.github.hoorahtech:alipay:$lampsVersion")
+        implementation("io.github.hoorahtech:wxpay:$lampsVersion")
         implementation("io.github.hoorahtech:sdk:$lampsVersion")
         debugImplementation("io.github.hoorahtech:sdk-tools:$lampsVersion")
     }

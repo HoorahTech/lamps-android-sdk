@@ -14,5 +14,6 @@ interface PayChannel {
 
     companion object {
         const val ALIPAY = "alipay"
+        const val WXPAY = "wxpay"
     }
 }

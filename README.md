@@ -42,9 +42,13 @@ dependencies {
     implementation("io.github.hoorahtech:taku:<version>")   // 可选，塔酷聚合。POM 会传递官方 core-taku + ADX Necessary
     implementation("io.github.hoorahtech:custom-ad:<version>") // 可选，宿主提供的激励视频
     implementation("io.github.hoorahtech:alipay:<version>") // 可选，支付宝。POM 会传递官方支付宝 SDK
+    implementation("io.github.hoorahtech:wxpay:<version>") // 可选，微信支付。POM 会传递官方微信 Open SDK
     debugImplementation("io.github.hoorahtech:sdk-tools:<version>") // 仅调试
 }
 ```
+
+支付走 H5 Bridge `lamps.thirdPartyPay.order`。只引入对应模块即可，初始化不用加支付开关。微信模块会用 activity-alias 合并 `{applicationId}.wxapi.WXPayEntryActivity`，详见 [docs/bridge/ThirdPartyPayAbility.md](docs/bridge/ThirdPartyPayAbility.md)。
+
 
 AAR、POM、sources/Javadoc 和签名文件发布到 Maven Central：
 

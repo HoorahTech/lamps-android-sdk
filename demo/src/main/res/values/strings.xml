@@ -25,6 +25,16 @@
     <string name="avatar_hint">头像</string>
     <string name="update_user">同步</string>
     <string name="clear_user">退出登录</string>
+    <string name="section_pay">支付</string>
+    <string name="pay_channel_wxpay">微信</string>
+    <string name="pay_channel_alipay">支付宝</string>
+    <string name="pay_params_hint">粘贴支付参数</string>
+    <string name="pay_params_required">请输入支付参数</string>
+    <string name="pay_params_invalid">微信支付参数不是合法 JSON</string>
+    <string name="start_wxpay">微信支付</string>
+    <string name="start_alipay">支付宝支付</string>
+    <string name="pay_starting">正在拉起支付</string>
+    <string name="pay_idle">等待支付</string>
     <string name="pangle_reward_test">渠道自定义广告测试</string>
     <string name="pangle_test_back">返回</string>
     <string name="pangle_slot_hint">穿山甲激励广告位 ID</string>

@@ -1,0 +1,8 @@
+-keep class com.lamps.sdk.wxpay.WxPayProvider { *; }
+-keep class com.lamps.sdk.wxpay.WxPayPayChannel { *; }
+-keep class com.lamps.sdk.wxpay.LampsWxPay { *; }
+-keep class com.lamps.sdk.wxpay.LampsWxPayEntryActivity { *; }
+-keep interface com.lamps.sdk.pay.PayChannel { *; }
+-keep class com.tencent.mm.opensdk.** { *; }
+-keep class com.tencent.wxop.** { *; }
+-keep class com.tencent.mm.sdk.** { *; }

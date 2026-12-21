@@ -14,7 +14,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
 
 /**
- * Third-party pay bridge. Channels are provided by optional modules such as alipay.
+ * Third-party pay bridge. Channels are provided by optional modules such as alipay and wxpay.
  */
 internal class ThirdPartyPayAbility : LampsAbility {
     override val names: Array<String> = arrayOf(METHOD_ORDER)

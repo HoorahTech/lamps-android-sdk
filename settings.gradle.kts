@@ -57,6 +57,7 @@ rootProject.name = "lamps-android-sdk"
 include(":core")
 include(":sdk")
 include(":alipay")
+include(":wxpay")
 include(":pangle")
 include(":ylh")
 include(":noah")

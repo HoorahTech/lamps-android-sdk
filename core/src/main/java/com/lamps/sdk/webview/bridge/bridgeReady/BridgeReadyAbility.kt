@@ -8,7 +8,6 @@ import com.lamps.sdk.utils.LampsApiHost
 import com.lamps.sdk.webview.LampsWebView
 import com.lamps.sdk.webview.bridge.LampsAbility
 import com.lamps.sdk.webview.bridge.LampsNativeCallback
-import com.lamps.sdk.pay.PayChannel
 import com.lamps.sdk.pay.PayChannelRegistry
 import com.lamps.sdk.webview.bridge.pay.ThirdPartyPayAbility
 import org.json.JSONArray
@@ -62,15 +61,22 @@ internal class BridgeReadyAbility : LampsAbility {
             put("night", if (webView.night) 1 else 0)
             put("hideTitle", if (webView.hideTitle) 1 else 0)
             put("supportedBridges", supportedBridges())
+            put("payChannels", payChannels())
         }
     }
 
     private fun supportedBridges(): JSONArray {
         val bridges = JSONArray()
-        if (PayChannelRegistry.contains(PayChannel.ALIPAY)) {
+        if (PayChannelRegistry.all().isNotEmpty()) {
             bridges.put(ThirdPartyPayAbility.METHOD_ORDER)
         }
         return bridges
+    }
+
+    private fun payChannels(): JSONArray {
+        val channels = JSONArray()
+        PayChannelRegistry.all().forEach { channels.put(it.channel) }
+        return channels
     }
 
     private companion object {

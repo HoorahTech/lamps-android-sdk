@@ -2,6 +2,7 @@ package com.hoorah.rating
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
@@ -15,10 +16,19 @@ import com.lamps.sdk.LampsUser
 import com.lamps.sdk.config.GameCenterConfig
 import com.lamps.sdk.config.LampsConfig
 import com.lamps.sdk.config.NightMode
+import org.json.JSONObject
+import kotlin.concurrent.thread
 
 class MainActivity : ComponentActivity() {
 
     private lateinit var statusText: TextView
+    private lateinit var payChannelGroup: MaterialButtonToggleGroup
+    private lateinit var payParamsInput: EditText
+    private lateinit var startPayButton: Button
+    private lateinit var payResultText: TextView
+    private var wxPayDraft = ""
+    private var alipayDraft = ""
+    private var showingPayChannel = DemoPay.CHANNEL_WXPAY
     private val onSdkStatusChanged = { refreshStatus() }
     private val scanLauncher = registerForActivityResult(ScanContract()) { result ->
         val contents = result.contents ?: return@registerForActivityResult
@@ -94,6 +104,8 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "已退出登录", Toast.LENGTH_SHORT).show()
         }
 
+        bindPay()
+
         if (savedInstanceState == null) {
             dispatchViewIntent(intent)
         }
@@ -149,6 +161,86 @@ class MainActivity : ComponentActivity() {
                 append("\n$error")
             }
         }
+    }
+
+    private fun bindPay() {
+        payChannelGroup = findViewById(R.id.payChannelGroup)
+        payParamsInput = findViewById(R.id.payParamsInput)
+        startPayButton = findViewById(R.id.startPayButton)
+        payResultText = findViewById(R.id.payResultText)
+        payParamsInput.setText(wxPayDraft)
+        if (payChannelGroup.checkedButtonId == View.NO_ID) {
+            payChannelGroup.check(R.id.payChannelWxpay)
+        }
+        payChannelGroup.addOnButtonCheckedListener { _, _, _ -> refreshPayChannel() }
+        refreshPayChannel()
+        startPayButton.setOnClickListener { startPay() }
+    }
+
+    private fun refreshPayChannel() {
+        val channel = selectedPayChannel()
+        if (channel != showingPayChannel) {
+            savePayDraft(showingPayChannel)
+            showingPayChannel = channel
+            payParamsInput.setText(
+                if (channel == DemoPay.CHANNEL_ALIPAY) alipayDraft else wxPayDraft
+            )
+        }
+        startPayButton.setText(
+            if (channel == DemoPay.CHANNEL_WXPAY) R.string.start_wxpay else R.string.start_alipay
+        )
+    }
+
+    private fun savePayDraft(channel: String) {
+        val text = payParamsInput.text?.toString().orEmpty()
+        if (channel == DemoPay.CHANNEL_ALIPAY) {
+            alipayDraft = text
+        } else {
+            wxPayDraft = text
+        }
+    }
+
+    private fun selectedPayChannel(): String {
+        return if (payChannelGroup.checkedButtonId == R.id.payChannelAlipay) {
+            DemoPay.CHANNEL_ALIPAY
+        } else {
+            DemoPay.CHANNEL_WXPAY
+        }
+    }
+
+    private fun startPay() {
+        val channel = selectedPayChannel()
+        val raw = payParamsInput.text?.toString()?.trim().orEmpty()
+        if (raw.isEmpty()) {
+            Toast.makeText(this, R.string.pay_params_required, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val orderParams = try {
+            DemoPay.orderParams(channel, raw)
+        } catch (_: Exception) {
+            Toast.makeText(this, R.string.pay_params_invalid, Toast.LENGTH_SHORT).show()
+            return
+        }
+        startPayButton.isEnabled = false
+        payChannelGroup.isEnabled = false
+        payResultText.text = getString(R.string.pay_starting)
+        thread {
+            val result = try {
+                DemoPay.pay(this, channel, orderParams)
+            } catch (error: Exception) {
+                JSONObject().put("msg", error.message ?: "支付失败")
+            }
+            runOnUiThread { onPayResult(result.toString()) }
+        }
+    }
+
+    private fun onPayResult(raw: String) {
+        startPayButton.isEnabled = true
+        payChannelGroup.isEnabled = true
+        val text = DemoPay.pretty(raw.ifBlank { "{}" })
+        payResultText.text = text
+        val msg = runCatching { JSONObject(raw).optString("msg") }.getOrDefault(raw)
+        Toast.makeText(this, msg.ifBlank { text }, Toast.LENGTH_SHORT).show()
     }
 
     private fun textOf(id: Int): String {
