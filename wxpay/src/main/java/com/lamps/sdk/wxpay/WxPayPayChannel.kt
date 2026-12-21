@@ -20,7 +20,7 @@ internal object WxPayPayChannel : PayChannel {
             return WxPaySession.messageResult("未配置微信支付回调页")
         }
 
-        val session = WxPaySession.begin(payReq.appId)
+        val session = WxPaySession.begin(payReq.appId, payReq.prepayId)
             ?: return WxPaySession.messageResult("已有进行中的微信支付")
         return try {
             if (Thread.currentThread().isInterrupted ||
@@ -88,8 +88,7 @@ internal object WxPayPayChannel : PayChannel {
             "${activity.packageName}.wxapi.WXPayEntryActivity"
         )
         return try {
-            activity.packageManager.getActivityInfo(component, 0)
-            true
+            activity.packageManager.getActivityInfo(component, 0).exported
         } catch (_: PackageManager.NameNotFoundException) {
             false
         }

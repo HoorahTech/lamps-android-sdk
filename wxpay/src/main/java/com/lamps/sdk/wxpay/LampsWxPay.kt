@@ -12,16 +12,21 @@ import com.tencent.mm.opensdk.openapi.WXAPIFactory
 /**
  * Hosts must provide `{applicationId}.wxapi.WXPayEntryActivity` and forward
  * WeChat callbacks here from onCreate / onNewIntent.
+ *
+ * Returns true only when this callback belongs to the in-flight Lamps pay
+ * session. Hosts that also have their own WeChat Pay should handle the
+ * callback themselves when this method returns false.
  */
 object LampsWxPay {
     @JvmStatic
     fun handleIntent(activity: Activity, intent: Intent?): Boolean {
         if (intent == null) return false
-        val appId = WxPaySession.appId
+        val appId = WxPaySession.pendingAppId()
         if (appId.isEmpty()) return false
         return try {
+            val handler = HostPayRespHandler()
             val api = WXAPIFactory.createWXAPI(activity, appId, false)
-            api.handleIntent(intent, HostPayRespHandler())
+            api.handleIntent(intent, handler) && handler.consumed
         } catch (error: Throwable) {
             SdkLog.w("wxpay handleIntent failed: ${error.javaClass.simpleName}")
             false
@@ -29,11 +34,14 @@ object LampsWxPay {
     }
 
     private class HostPayRespHandler : IWXAPIEventHandler {
+        var consumed: Boolean = false
+            private set
+
         override fun onReq(req: BaseReq?) = Unit
 
         override fun onResp(resp: BaseResp?) {
             if (resp?.type == ConstantsAPI.COMMAND_PAY_BY_WX) {
-                WxPaySession.complete(resp)
+                consumed = WxPaySession.complete(resp)
             }
         }
     }

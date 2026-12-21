@@ -153,7 +153,7 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 | `微信支付参数不完整` | 微信 `appid`、`partnerid`、`prepayid`、`noncestr`、`timestamp`、`sign` 有缺失 |
 | `未安装微信` | 设备未安装微信 |
 | `微信版本过低` | 当前微信不支持支付 |
-| `未配置微信支付回调页` | 宿主 Manifest 里没有 `{applicationId}.wxapi.WXPayEntryActivity` |
+| `未配置微信支付回调页` | 宿主 Manifest 里没有已导出的 `{applicationId}.wxapi.WXPayEntryActivity` |
 | `已有进行中的微信支付` | 上一笔微信支付还没结束，本次请求被拒绝 |
 | `微信支付超时` | 拉起微信后 10 分钟内没有收到支付回调 |
 | `当前页面不可用` | 找不到可用 Activity，或页面已结束 |
@@ -182,20 +182,27 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 
 ## 宿主接入微信
 
-依赖 `wxpay` 后，宿主必须自己声明 `{applicationId}.wxapi.WXPayEntryActivity`。模块不再提供回调页，也不再合并 activity-alias。没有这个 Activity 时，支付会返回 `未配置微信支付回调页`。
+依赖 `wxpay` 后，宿主必须自己声明 `{applicationId}.wxapi.WXPayEntryActivity`。模块不再提供回调页，也不再合并 activity-alias。没有这个 Activity，或它未 `exported=true` 时，支付会返回 `未配置微信支付回调页`。
+
+类必须放在运行时包名下的 `wxapi` 包，完整类名是 `{applicationId}.wxapi.WXPayEntryActivity`。`namespace` 或 `applicationIdSuffix` 与 `applicationId` 不一致时，Manifest 请写完整类名，不要只写 `.wxapi.WXPayEntryActivity`。
+
+把下面的 `com.example.app` 换成宿主 `applicationId`：
 
 ```xml
 <activity
-    android:name=".wxapi.WXPayEntryActivity"
+    android:name="com.example.app.wxapi.WXPayEntryActivity"
     android:exported="true"
     android:launchMode="singleTask"
+    android:taskAffinity="com.example.app"
     android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 ```
 
-在该 Activity 的 `onCreate` / `onNewIntent` 里调用 `LampsWxPay.handleIntent`，处理完后关闭页面：
+如果上一版依赖模块里的 activity-alias、没有自己声明回调页，升级后需要补上这个 Activity。宿主若曾用 `tools:node="remove"` 去掉模块别名，可以删掉那段移除配置，保留自己的回调页即可。
+
+在该 Activity 的 `onCreate` / `onNewIntent` 里先把回调交给 Lamps。`handleIntent` 只认领进行中的 Lamps 微信支付；回调带了 `prepayId` 且和当前订单不一致时返回 `false`。返回 `false` 时，宿主继续处理自己的微信支付。下面示例需要自行补上 `IWXAPIEventHandler`、`BaseReq`、`BaseResp`、`WXAPIFactory` 的 import：
 
 ```kotlin
-class WXPayEntryActivity : Activity() {
+class WXPayEntryActivity : Activity(), IWXAPIEventHandler {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         handleWxIntent(intent)
@@ -208,11 +215,31 @@ class WXPayEntryActivity : Activity() {
     }
 
     private fun handleWxIntent(intent: Intent?) {
-        LampsWxPay.handleIntent(this, intent)
-        // 宿主自己的微信支付回调也在这里处理
+        if (LampsWxPay.handleIntent(this, intent)) {
+            finish()
+            return
+        }
+        val api = WXAPIFactory.createWXAPI(this, HOST_WX_APP_ID, false)
+        if (!api.handleIntent(intent, this)) {
+            finish()
+        }
+    }
+
+    override fun onReq(req: BaseReq?) {
         finish()
+    }
+
+    override fun onResp(resp: BaseResp?) {
+        // 宿主自己的微信支付结果
+        finish()
+    }
+
+    companion object {
+        private const val HOST_WX_APP_ID = "wx123"
     }
 }
 ```
+
+只使用 Lamps 支付、没有宿主自身微信支付时，可以在调用 `LampsWxPay.handleIntent` 后直接 `finish()`。`handleIntent` 不会关闭宿主页面。
 
 微信开放平台登记的应用包名、签名必须和宿主一致。只拷贝 AAR、不走 POM 时，宿主仍需自行依赖官方微信 Open SDK。

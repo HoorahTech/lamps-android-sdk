@@ -47,7 +47,7 @@ dependencies {
 }
 ```
 
-支付走 H5 Bridge `lamps.thirdPartyPay.order`。只引入对应模块即可，初始化不用加支付开关。接入微信时，宿主必须自己提供 `{applicationId}.wxapi.WXPayEntryActivity`，并在回调里调用 `LampsWxPay.handleIntent`，详见 [docs/bridge/ThirdPartyPayAbility.md](docs/bridge/ThirdPartyPayAbility.md)。
+支付走 H5 Bridge `lamps.thirdPartyPay.order`。只引入对应模块即可，初始化不用加支付开关。接入微信时，宿主必须自己提供已导出的 `{applicationId}.wxapi.WXPayEntryActivity`，在 `onCreate` / `onNewIntent` 调用 `LampsWxPay.handleIntent`，并由宿主关闭该页面。`handleIntent` 返回 `false` 时，宿主继续处理自己的微信支付。Manifest 需包含 `exported=true`、`launchMode=singleTask` 和 `taskAffinity` 为应用包名。此前依赖模块 activity-alias、没有自建回调页的宿主，升级后需要补上这个 Activity。详见 [docs/bridge/ThirdPartyPayAbility.md](docs/bridge/ThirdPartyPayAbility.md)。
 
 
 AAR、POM、sources/Javadoc 和签名文件发布到 Maven Central：
