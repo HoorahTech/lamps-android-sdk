@@ -5,7 +5,8 @@ import org.json.JSONObject
 
 /**
  * Optional pay module contract. [pay] is invoked on the bridge background thread.
- * The returned object is sent to H5 as the invoke callback body.
+ * The returned object is sent to H5 as the invoke callback body and must use
+ * [PayBridgeResult].
  */
 interface PayChannel {
     val channel: String

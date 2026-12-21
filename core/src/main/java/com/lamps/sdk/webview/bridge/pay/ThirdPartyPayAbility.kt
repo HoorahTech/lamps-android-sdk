@@ -3,6 +3,7 @@ package com.lamps.sdk.webview.bridge.pay
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import com.lamps.sdk.pay.PayBridgeResult
 import com.lamps.sdk.pay.PayChannel
 import com.lamps.sdk.pay.PayChannelRegistry
 import com.lamps.sdk.utils.SdkLog
@@ -42,24 +43,24 @@ internal class ThirdPartyPayAbility : LampsAbility {
         }
 
         if (methodName != METHOD_ORDER) {
-            reply(messageResult("unsupported method: $methodName"))
+            reply(errorResult("", "unsupported method: $methodName"))
             return
         }
 
         val channelName = params.optString("channel").trim()
         if (channelName.isEmpty()) {
-            reply(messageResult("缺少 channel"))
+            reply(errorResult("", "缺少 channel"))
             return
         }
         val channel = PayChannelRegistry.find(channelName)
         if (channel == null) {
-            reply(messageResult("暂不支持该支付渠道: $channelName"))
+            reply(errorResult(channelName, "暂不支持该支付渠道: $channelName"))
             return
         }
 
         val activity = webView.context.findActivity()
         if (activity == null || activity.isFinishing || activity.isDestroyed) {
-            reply(messageResult("当前页面不可用"))
+            reply(errorResult(channel.channel, "当前页面不可用"))
             return
         }
 
@@ -69,24 +70,24 @@ internal class ThirdPartyPayAbility : LampsAbility {
             }
         } catch (error: RejectedExecutionException) {
             SdkLog.w("third party pay rejected: ${error.javaClass.simpleName}")
-            reply(messageResult("支付失败"))
+            reply(errorResult(channel.channel, "支付失败"))
         }
     }
 
     private fun pay(activity: Activity, channel: PayChannel, params: JSONObject): JSONObject {
         if (destroyed || activity.isFinishing || activity.isDestroyed) {
-            return messageResult("当前页面不可用")
+            return errorResult(channel.channel, "当前页面不可用")
         }
         return try {
             channel.pay(activity, params)
         } catch (error: Exception) {
             SdkLog.w("third party pay failed: ${error.javaClass.simpleName}")
-            messageResult("支付失败")
+            errorResult(channel.channel, "支付失败")
         }
     }
 
-    private fun messageResult(msg: String): JSONObject {
-        return JSONObject().put("msg", msg)
+    private fun errorResult(channel: String, msg: String): JSONObject {
+        return PayBridgeResult.error(channel, msg)
     }
 
     internal companion object {

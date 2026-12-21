@@ -51,101 +51,131 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 
 ## 返回值
 
-通过 invoke 回调（`callbackSig`）返回。
-
-支付宝：`resultStatus` 为 `9000` 时 `msg` 为 `success`，`6001` 为 `cancel`，其它状态为 `fail`。
-
-微信：`resultStatus` 为微信 `errCode`。`0` 时 `msg` 为 `success`，`-2` 为 `cancel`，其它为 `fail`。`result` 为微信 `errStr`。
-
-这三种都会带完整结果体。
-
-支付宝成功：
+通过 invoke 回调（`callbackSig`）返回。支付宝和微信使用同一套字段。
 
 ```JSON
 {
-  "msg": "success",
   "channel": "alipay",
-  "resultStatus": "9000",
-  "result": "支付宝原始返回的 result",
-  "memo": ""
+  "status": "success",
+  "detail": {
+    "code": "9000",
+    "msg": ""
+  }
 }
 ```
 
-支付宝用户取消：
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `channel` | string | `alipay` 或 `wxpay`。未传 `channel` 时为空字符串 |
+| `status` | string | 统一支付状态：`success` / `cancel` / `fail` |
+| `detail.code` | string | 渠道原始结果码。支付宝是 `resultStatus`，微信是 `errCode` 转成的字符串。尚未拉起或拉起失败时为空字符串 |
+| `detail.msg` | string | 渠道已返回时，是渠道原始说明：支付宝为 `memo`，微信为 `errStr`。调用失败或微信超时时，是 Lamps 失败说明。可能为空字符串 |
 
-```JSON
-{
-  "msg": "cancel",
-  "channel": "alipay",
-  "resultStatus": "6001",
-  "result": "",
-  "memo": ""
-}
-```
+H5 先看 `status`。需要排查原因时再看 `detail.code` 和 `detail.msg`。
 
-支付宝支付失败：
+### `status`
 
-```JSON
-{
-  "msg": "fail",
-  "channel": "alipay",
-  "resultStatus": "4000",
-  "result": "",
-  "memo": "支付宝原始返回的 memo"
-}
-```
-
-微信成功：
-
-```JSON
-{
-  "msg": "success",
-  "channel": "wxpay",
-  "resultStatus": "0",
-  "result": "",
-  "memo": ""
-}
-```
-
-微信用户取消：
-
-```JSON
-{
-  "msg": "cancel",
-  "channel": "wxpay",
-  "resultStatus": "-2",
-  "result": "",
-  "memo": ""
-}
-```
-
-微信支付失败：
-
-```JSON
-{
-  "msg": "fail",
-  "channel": "wxpay",
-  "resultStatus": "-1",
-  "result": "微信原始返回的 errStr",
-  "memo": ""
-}
-```
-
-调用前就失败（参数缺失、渠道未接入、页面不可用、拉起失败）时，只回 `msg`：
-
-```JSON
-{
-  "msg": "orderInfo 为空"
-}
-```
-
-### `msg` 错误说明
-
-| msg | 含义 |
+| status | 含义 |
 |---|---|
-| `success` | 支付成功。支付宝 `resultStatus` 为 `9000`，微信为 `0` |
-| `cancel` | 用户中途取消。支付宝 `resultStatus` 为 `6001`，微信为 `-2` |
-| `fail` | 支付失败，具体原因看对应渠道的 `resultStatus` / `result` / `memo` |
+| `success` | 渠道返回支付成功 |
+| `cancel` | 用户中途取消 |
+| `fail` | 支付失败。包括渠道明确失败、支付宝 `8000` / `6004` 这类非成功非取消结果、微信超时，以及参数错误、渠道未接入、拉起失败。渠道已返回时 `detail.code` 有值，调用失败时 `detail.code` 为空字符串 |
+
+### 支付宝成功
+
+```JSON
+{
+  "channel": "alipay",
+  "status": "success",
+  "detail": {
+    "code": "9000",
+    "msg": ""
+  }
+}
+```
+
+### 支付宝用户取消
+
+```JSON
+{
+  "channel": "alipay",
+  "status": "cancel",
+  "detail": {
+    "code": "6001",
+    "msg": ""
+  }
+}
+```
+
+### 支付宝支付失败
+
+```JSON
+{
+  "channel": "alipay",
+  "status": "fail",
+  "detail": {
+    "code": "4000",
+    "msg": "支付宝原始返回的 memo"
+  }
+}
+```
+
+### 微信成功
+
+```JSON
+{
+  "channel": "wxpay",
+  "status": "success",
+  "detail": {
+    "code": "0",
+    "msg": ""
+  }
+}
+```
+
+### 微信用户取消
+
+```JSON
+{
+  "channel": "wxpay",
+  "status": "cancel",
+  "detail": {
+    "code": "-2",
+    "msg": ""
+  }
+}
+```
+
+### 微信支付失败
+
+```JSON
+{
+  "channel": "wxpay",
+  "status": "fail",
+  "detail": {
+    "code": "-1",
+    "msg": "微信原始返回的 errStr"
+  }
+}
+```
+
+### 调用失败
+
+```JSON
+{
+  "channel": "alipay",
+  "status": "fail",
+  "detail": {
+    "code": "",
+    "msg": "orderInfo 为空"
+  }
+}
+```
+
+### 调用失败时的 `detail.msg`
+
+| detail.msg | 含义 |
+|---|---|
 | `缺少 channel` | `data` 未传 `channel` 或为空白 |
 | `暂不支持该支付渠道: {channel}` | 没有对应渠道模块，或 `channel` 不是已注册渠道。未依赖 `alipay` 时，`alipay` 也会落在这里；未依赖 `wxpay` 时，`wxpay` 同理 |
 | `orderInfo 为空` | 支付宝 `orderInfo` 未传或为空白 |
@@ -162,23 +192,29 @@ H5 传入服务端签名后的支付参数，客户端拉起对应 App 完成支
 | `支付失败` | 支付任务被拒绝，或渠道实现抛出未捕获异常 |
 | `unsupported method: {method}` | `method` 与 `lamps.thirdPartyPay.order` 不匹配 |
 
-### 支付宝 `resultStatus` 说明
+### 支付宝 `detail.code` 说明
 
-| resultStatus | 含义 |
-|---|---|
-| `9000` | 支付成功 |
-| `6001` | 用户中途取消 |
-| 其它 | 支付失败，具体原因见支付宝原始返回的 `result` / `memo` |
+| detail.code | status | 含义 |
+|---|---|---|
+| `9000` | `success` | 支付成功 |
+| `6001` | `cancel` | 用户中途取消 |
+| `8000` | `fail` | 正在处理中，支付结果未知 |
+| `6004` | `fail` | 支付结果未知，可能已经支付成功 |
+| `4000` | `fail` | 订单支付失败 |
+| `5000` | `fail` | 重复请求 |
+| `6002` | `fail` | 网络连接出错 |
+| 其它 | `fail` | 其它支付错误，说明看 `detail.msg` |
 
-### 微信 `resultStatus` 说明
+### 微信 `detail.code` 说明
 
-| resultStatus | 含义 |
-|---|---|
-| `0` | 支付成功 |
-| `-2` | 用户中途取消 |
-| 其它 | 支付失败，具体原因见微信原始返回的 `result`（`errStr`） |
+| detail.code | status | 含义 |
+|---|---|---|
+| `0` | `success` | 支付成功 |
+| `-2` | `cancel` | 用户中途取消 |
+| `-1` | `fail` | 支付失败，说明看 `detail.msg` |
+| 其它 | `fail` | 其它支付错误 |
 
-支付成功与否请以本次回调的 `msg` / `resultStatus` 为准。客户端结果仅作前端交互，最终以服务端支付结果为准。
+客户端结果仅作前端交互，最终以服务端支付结果为准。`success` 后应向业务服务端查单。支付宝 `8000` / `6004` 当前按 `fail` 回给 H5，是否到账仍以服务端为准。
 
 ## 宿主接入微信
 

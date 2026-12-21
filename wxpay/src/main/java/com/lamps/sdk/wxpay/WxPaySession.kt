@@ -1,5 +1,6 @@
 package com.lamps.sdk.wxpay
 
+import com.lamps.sdk.pay.PayBridgeResult
 import com.lamps.sdk.pay.PayChannel
 import com.tencent.mm.opensdk.modelbase.BaseResp
 import com.tencent.mm.opensdk.modelpay.PayResp
@@ -35,18 +36,8 @@ internal object WxPaySession {
         if (session.result != null) return false
         if (!matchesPendingPay(session, resp)) return false
         val errCode = resp?.errCode ?: -1
-        val msg = when (errCode) {
-            0 -> "success"
-            -2 -> "cancel"
-            else -> "fail"
-        }
         return session.complete(
-            JSONObject()
-                .put("msg", msg)
-                .put("channel", PayChannel.WXPAY)
-                .put("resultStatus", errCode.toString())
-                .put("result", resp?.errStr.orEmpty())
-                .put("memo", "")
+            PayBridgeResult.fromWxpay(errCode, resp?.errStr.orEmpty())
         )
     }
 
@@ -57,7 +48,7 @@ internal object WxPaySession {
     fun await(session: PendingPay): JSONObject {
         val finished = session.latch.await(PAY_TIMEOUT_MS, TimeUnit.MILLISECONDS)
         if (!finished) {
-            session.complete(messageResult("微信支付超时"))
+            session.complete(timeoutResult("微信支付超时"))
         }
         return release(session)
     }
@@ -75,13 +66,17 @@ internal object WxPaySession {
     }
 
     private fun release(session: PendingPay): JSONObject {
-        val result = session.result ?: messageResult("微信支付失败")
+        val result = session.result ?: errorResult("微信支付失败")
         pending.compareAndSet(session, null)
         return result
     }
 
-    fun messageResult(msg: String): JSONObject {
-        return JSONObject().put("msg", msg)
+    fun errorResult(msg: String): JSONObject {
+        return PayBridgeResult.error(PayChannel.WXPAY, msg)
+    }
+
+    fun timeoutResult(msg: String): JSONObject {
+        return PayBridgeResult.timeout(PayChannel.WXPAY, msg)
     }
 
     internal class PendingPay(

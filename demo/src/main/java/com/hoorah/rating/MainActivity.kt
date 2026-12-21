@@ -16,6 +16,7 @@ import com.lamps.sdk.LampsUser
 import com.lamps.sdk.config.GameCenterConfig
 import com.lamps.sdk.config.LampsConfig
 import com.lamps.sdk.config.NightMode
+import com.lamps.sdk.pay.PayBridgeResult
 import org.json.JSONObject
 import kotlin.concurrent.thread
 
@@ -228,7 +229,7 @@ class MainActivity : ComponentActivity() {
             val result = try {
                 DemoPay.pay(this, channel, orderParams)
             } catch (error: Exception) {
-                JSONObject().put("msg", error.message ?: "支付失败")
+                PayBridgeResult.error(channel, error.message ?: "支付失败")
             }
             runOnUiThread { onPayResult(result.toString()) }
         }
@@ -239,8 +240,10 @@ class MainActivity : ComponentActivity() {
         payChannelGroup.isEnabled = true
         val text = DemoPay.pretty(raw.ifBlank { "{}" })
         payResultText.text = text
-        val msg = runCatching { JSONObject(raw).optString("msg") }.getOrDefault(raw)
-        Toast.makeText(this, msg.ifBlank { text }, Toast.LENGTH_SHORT).show()
+        val json = runCatching { JSONObject(raw) }.getOrNull()
+        val status = json?.optString("status").orEmpty()
+        val detailMsg = json?.optJSONObject("detail")?.optString("msg").orEmpty()
+        Toast.makeText(this, status.ifBlank { detailMsg }.ifBlank { text }, Toast.LENGTH_SHORT).show()
     }
 
     private fun textOf(id: Int): String {

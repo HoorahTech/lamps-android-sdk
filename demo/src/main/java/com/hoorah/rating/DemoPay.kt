@@ -1,6 +1,7 @@
 package com.hoorah.rating
 
 import android.app.Activity
+import com.lamps.sdk.pay.PayBridgeResult
 import com.lamps.sdk.pay.PayChannel
 import org.json.JSONObject
 
@@ -26,7 +27,7 @@ internal object DemoPay {
 
     fun pay(activity: Activity, channel: String, params: JSONObject): JSONObject {
         val payChannel = findChannel(channel)
-            ?: return JSONObject().put("msg", "暂不支持该支付渠道: $channel")
+            ?: return PayBridgeResult.error(channel, "暂不支持该支付渠道: $channel")
         return payChannel.pay(activity, params)
     }
 
