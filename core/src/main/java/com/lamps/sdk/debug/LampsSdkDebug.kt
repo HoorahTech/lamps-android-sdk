@@ -144,7 +144,6 @@ object LampsSdkDebug {
                 line("gamePlayPageTemplate", initData?.gamePlayPageTemplate.orEmpty())
                 line("autoReloadTime", initData?.autoReloadTime?.toString() ?: "-")
                 line("adTimeoutTime", initData?.adTimeoutTime?.toString() ?: "-")
-                line("rewardAdLoadTimeoutMs", SdkConfig.rewardAdLoadTimeoutMs())
 
                 appendLine("rewardAdSlots:")
                 if (initData?.rewardAdSlots.orEmpty().isEmpty()) {
